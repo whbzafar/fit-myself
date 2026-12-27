@@ -74,7 +74,7 @@ function render(){
     ${days.length<3?'<button id="addDay" class="text">'+icon('plus')+'Add day</button>':''}</div>
     <div class="line"><h3>Occasion</h3>${days.length>1?'<button class="text" id="remove">Remove day</button>':''}</div>
     <div class="grid">${Object.keys(events).map(e=>`<button data-event="${e}" class="choice" aria-pressed="${!d.special&&d.event===e}">${icon(e)}${e}</button>`).join('')}</div>
-    ${occasionControl(d)}${weatherControl(d)}<div class="checks">${dayFilter('long','Long sleeves',d)}${dayFilter('flat','Flat shoes',d)}</div>
+    ${occasionControl(d)}${weatherControl(d)}<button id="forecast" class="outline"><span aria-hidden="true">&#9728;</span>Weather &amp; outfits<span aria-hidden="true">&rarr;</span></button><div class="checks">${dayFilter('long','Long sleeves',d)}${dayFilter('flat','Flat shoes',d)}</div>
     <div class="line"><span>${items.some(x=>x.id<9&&x.available)?items.some(x=>x.id>=9&&x.available)?'Includes samples':'Sample wardrobe':'My wardrobe'} · ${items.filter(x=>x.available).length} pieces</span><button class="text" id="edit">${icon('edit')} Edit pieces</button></div>
     <a class="jumpLook" href="#preview">Outfit preview<span aria-hidden="true"> ↑</span></a>${coachBar(d)}${recommendation(d,look)}</div>${journeyButton()}`
   let preview=$('preview')
@@ -250,6 +250,7 @@ document.addEventListener('click',e=>{
     case 'occasionOptions':return openOccasion()
     case 'dailyPick':return previewPick()
     case 'quickPlan':case 'trip':return showTrip()
+    case 'forecast':return openForecast()
     case 'coach':return openCoach()
     case 'profile':case 'personalise':case 'review':return startProfile()
     case 'addDay': days.push({...newDay(),event:'Everyday',level:1});data.index=days.length-1;data.previous='';data.focus=0;break

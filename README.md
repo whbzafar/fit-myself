@@ -4,7 +4,7 @@
 
 Use your wardrobe to plan up to three days. Add a piece from a photo, set preferences and try “rainy dinner with flat shoes” in the style coach. Follow up with “another look” or “how do I prepare?” and apply the preview when ready.
 
-The coach uses English keyword matching, styling rules and similarity to your last 30 rated outfits. Select weather manually for each day. No location, cloud model or account is required. Review photo estimates before saving. The coach can clear ratings separately from the style profile.
+The coach uses English keyword matching, styling rules and similarity to your last 30 rated outfits. Select weather manually or open Weather & outfits for a forecast. No location, cloud model or account is required. Review photo estimates before saving. The coach can clear ratings separately from the style profile.
 
 Photos and preferences stay in local browser storage under the original Fit Myself key. Anyone using the same browser profile can see them. Clearing site data removes them. Chat messages are held in the open dialog only.
 
@@ -113,7 +113,7 @@ Run node mobile.test.cjs with playwright-core and Edge installed after building.
 
 ## Milestone 19
 
-Open More occasions under the four quick choices. Pick a specific event, venue and minimum dress level. Preview before applying. Applying a change unlocks only the selected day. Traditional is a preference for tagged items. Modest coverage requires long sleeves and full-length bottoms or a full-length one-piece. Global profile requirements still apply. Neither language nor event automatically selects a cultural preference. The weather comes from user input.
+Open More occasions under the four quick choices. Pick a specific event, venue and minimum dress level. Preview before applying. Applying a change unlocks only the selected day. Traditional is a preference for tagged items. Modest coverage requires long sleeves and full-length bottoms or a full-length one-piece. Global profile requirements still apply. Neither language nor event automatically selects a cultural preference. Choose conditions manually or apply a forecast preview.
 
 The coach recognizes specific prompts such as “rainy garden Mehndi”, “video call job interview” and “formal graduation”. It uses local keyword matching. Specific plans retain their original broad category for ratings, grooming and Style DNA. Saved looks distinguish specific events. Packing lists and preparation tasks can include event guidance. Guest guides omit specific event and venue names unless you check Include event and venue. Review the preview and any free text before sharing.
 
@@ -152,3 +152,15 @@ Open Ask your style coach. Try "Tomorrow for dinner", "Keep the top", "Swap shoe
 Today and tomorrow use your local calendar and the My plan start date. Without a date, Day 1 means today. A preview can add the next consecutive day up to three days. Only Use this suggestion updates the outfit plan. Keep and avoid requests are temporary. The preview respects locks and reserves other days' tops. Chat text is not included in backups.
 
 Run node build.cjs then node stylist.test.cjs with Edge and playwright-core. FIT_TEST_URL optionally selects the hosted build in an isolated browser context.
+
+## Milestone 24
+
+Open Weather & outfits below the manual weather selector. Search for a city or grant browser location access. Choose today or tomorrow in the forecast location's time zone, then morning (06-12), afternoon (12-18) or evening (18-24). Use Refresh to update readings. Forecasts require a connection. Manual weather remains available offline.
+
+Air temperature, apparent temperature and humidity are six-hour means. Precipitation probability and wind are the highest hourly readings in that window. These are styling heuristics. Below 13 C feels cold, 26 C or higher feels hot and a peak precipitation chance of 40% activates rain styling alongside temperature. High humidity favours breathable fabric in warm weather. Strong wind favours sleeves in cool weather. These suggestions cannot assess water resistance or grip.
+
+The assistant opens on the morning forecast and offers preparation tips for tomorrow. The selected date must be in the plan or the next consecutive day, up to three days. Undated plans treat Day 1 as today. Locked days cannot be overwritten. Applying saves the selected outfit preference and a broad weather category. It never schedules a background refresh or sends notifications.
+
+[Open-Meteo forecasts](https://open-meteo.com/en/docs) and [city search](https://open-meteo.com/en/docs/geocoding-api) are requested only after an explicit action. The provider receives the search term or coordinates rounded to 0.1 degrees and ordinary network metadata. No wardrobe or profile is transmitted. Location is not written to app storage. Weather data by Open-Meteo, city data via GeoNames, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The free endpoint is for non-commercial use subject to [usage limits](https://open-meteo.com/en/terms). Before commercial use, arrange an appropriate plan and keep any API secret off the client.
+
+Run node build.cjs then node forecast.test.cjs with Edge and playwright-core. Add --live for a real city lookup or set FIT_TEST_URL to check a deployment.

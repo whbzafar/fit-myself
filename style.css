@@ -739,7 +739,7 @@ html{scroll-padding-bottom:calc(82px + env(safe-area-inset-bottom))}
 .stylistLine small{letter-spacing:.07em}
 .stylistLook{margin:12px 0;align-items:stretch}
 .stylistLook>div{flex:1;min-width:0;text-align:center;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:6px}
-#stylist .stylistLook .pic{width:min(100%,96px);height:auto;aspect-ratio:1;object-fit:contain;border-radius:12px}
+:is(#stylist,#skyRoom) .stylistLook .pic{width:min(100%,96px);height:auto;aspect-ratio:1;object-fit:contain;border-radius:12px}
 #stylist .reply{background:var(--rose);max-width:100%;line-height:1.45}
 #stylist .reply strong{font:22px Georgia,serif;color:var(--wine)}
 #stylist details{margin:10px 0 0;border-top:1px solid var(--edge);padding-top:8px}
@@ -752,5 +752,31 @@ html{scroll-padding-bottom:calc(82px + env(safe-area-inset-bottom))}
 #stylist #applyLook{margin:10px 0}
 @media(max-width:380px){#modal:has(#stylist){padding:14px}#stylist .stylistLook{gap:5px}#stylist .reply strong{font-size:18px}}
 
-#stylist .stylistLook .pic.Bottom:not(.custom):not(.shot){background-size:300% 237%;background-position-y:57.7%!important}
-#stylist .stylistLook .pic.Shoes:not(.custom):not(.shot){clip-path:inset(25% 0 0);transform:translateY(-10%)}
+:is(#stylist,#skyRoom) .stylistLook .pic.Bottom:not(.custom):not(.shot){background-size:300% 237%;background-position-y:57.7%!important}
+:is(#stylist,#skyRoom) .stylistLook .pic.Shoes:not(.custom):not(.shot){clip-path:inset(25% 0 0);transform:translateY(-10%)}
+
+/* Forecast and wardrobe preview */
+#forecast{width:100%;margin:5px 0 10px;padding:10px 16px;border:1px solid var(--edge);color:var(--wine);background:var(--rose);font-size:15px}
+#forecast span:first-child{font-size:23px}
+#forecast span:last-child{margin-inline-start:auto}
+#findCity{display:flex;align-items:center;gap:8px}
+#findCity input{min-width:0;flex:1;font-size:16px;margin:0}
+#findCity button,#skyRoom .outline{border:1px solid var(--edge);min-height:44px}
+#skyRoom #locate{margin:4px auto}
+#skyCities button{margin-block:7px;width:100%;overflow-wrap:anywhere}
+#skyRoom strong,#skyRoom .sub,#skyStatus{overflow-wrap:anywhere}
+#skyStatus{color:var(--wine);font-size:14px}
+#skyRoom .tripTabs{margin:8px 0}
+#skyRoom .tripTabs button{min-width:0;overflow-wrap:anywhere}
+#skyBody>.stylistLine>strong{flex:1;font:22px Georgia,serif}
+.skyPanel{background:linear-gradient(125deg,#2e3949,#50687a);border-radius:18px;padding:15px 18px;margin:12px 0;color:white}
+.skyPanel b{font:40px Georgia,serif}
+#skyRoom .skyPanel button{background:#ffffff1a;color:white;min-width:44px;border-color:#ffffff66;padding:6px}
+.skyStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px solid #ffffff40;margin-top:12px;padding-top:10px;font-size:12px;overflow-wrap:anywhere}
+.skyStats strong{display:block;font-size:16px;margin-bottom:3px}
+#skyOutfit{border-radius:18px;background:var(--rose);padding:15px}
+#skyOutfit strong{color:var(--wine);font:22px Georgia,serif}
+#skyOutfit .primary,#skyOutfit .outline{flex:1 1 130px;margin:6px 0;font-size:14px;min-height:46px}
+#skyDetail ul{font-size:14px;padding-inline-start:22px;line-height:1.5}
+#skyRoom a{text-decoration:underline}
+@media(max-width:390px){#modal:has(#skyRoom){padding:14px}.skyPanel{padding:10px}.skyPanel b{font-size:29px}.skyStats strong{font-size:14px}}

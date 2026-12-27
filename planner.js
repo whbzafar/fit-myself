@@ -227,7 +227,7 @@ function coordination(look){
   const shape=bottom.kind==='Bottom'&&[top.fit,bottom.fit].includes('Relaxed')&&[top.fit,bottom.fit].includes('Tailored')
   return {bonus:(style ? 0.18:0)+(shape ? 0.15:0)-(spread>1 ? 0.32:0),style,shape}
 }
-function planLooks(items,days,offset=0,focus=0,previous='',profile={},ratings=[],dna=[],accept=null){
+function planLooks(items,days,offset=0,focus=0,previous='',profile={},ratings=[],dna=[],accept=null,extraScore=null){
   const usable=items.filter(x=>x.available&&!profile.avoid?.includes(x.color)).map(garment)
   const cache=new Map()
   const compare=(a,b)=>a.miss-b.miss||a.samples-b.samples||a.score-b.score
@@ -249,7 +249,7 @@ function planLooks(items,days,offset=0,focus=0,previous='',profile={},ratings=[]
         if(day.lock&&day.lock!==key)continue
         const excess=look.reduce((s,x)=>s+x.level-day.level,0)/look.length
         const score=excess-occasionKit.score(look,day)-preference(look,profile).bonus-occasionStyle(look,day.event).bonus-
-          weatherScore(look,day.weather)-feedbackScore(look,day,ratings)-
+          weatherScore(look,day.weather)-(extraScore?extraScore(look):0)-feedbackScore(look,day,ratings)-
           colourPlan(look,day.palette).bonus-coordination(look).bonus-tasteBonus(look,signals)-.45*tasteBonus(look,transfer)
         const option={look,key,score,samples:look.filter(x=>x.id<9).length,miss:day.preferred&&day.preferred!==key?1:0}
         if(cycling)looks.push(option)
