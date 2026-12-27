@@ -39,3 +39,20 @@ assert.equal(pick({long:true},[day,day]).length,0)
 assert.equal(pick({love:['Wine']},[day,day])[1][0].id,10)
 assert.deepEqual(pick({}),pick(undefined))
 console.log('All planner and personalisation checks passed')
+const scan=require('./photo.js')
+function testShape(kind,inside){
+ const pixels=[]
+ for(let y=0;y<100;y++)for(let x=0;x<100;x++){
+   pixels.push(...(inside(Math.abs(x-50),y)?[121,36,56]:[245,245,245]),255)
+ }
+ const guess=scan(pixels,100,100,{Wine:'#792438',Blue:'#507194',Black:'#282628'})
+ assert.deepEqual(guess,kind?{kind,color:'Wine'}:{})
+}
+testShape('Top',(x,y)=>y>10&&y<86&&x<(y<36?42:25))
+testShape('Shoes',(x,y)=>y>42&&y<72&&x<41)
+testShape('Bottom',(x,y)=>y>6&&y<95&&x<21&&(y<42||x>4))
+testShape('One-piece',(x,y)=>y>7&&y<94&&x<(y<43?13:y*.3))
+testShape(null,()=>false)
+const own=[{...closet[0],id:1},...closet]
+assert.equal(solve(own,[day]).looks[0][0].id,10)
+console.log('Silhouette, colour and wardrobe priority checks passed')

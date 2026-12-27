@@ -118,3 +118,17 @@ input,select{width:100%;min-width:0}
 @media(max-width:760px){nav,main,footer{width:min(92%,520px)}nav{height:70px;gap:4px}nav button{padding:7px;font-size:13px}.brand{font-size:24px;gap:5px}.brand svg{width:28px}main{display:flex;flex-direction:column;gap:14px;align-items:stretch;padding:27px 0}h1{font-size:42px;margin:10px 0}#days{margin:10px 0}p{margin-bottom:10px}.checks{margin:14px 0}.primary{min-height:46px}.choice{padding:12px 10px}#preview{padding:16px 18px}.caption h2{font-size:25px}#days button{padding:9px 7px}dialog{padding:17px}}
 @media(max-width:390px){nav button svg,.choice[aria-pressed=true]:after{display:none}h1{font-size:36px}.entry{gap:4px}.entry .pic{width:38px}.checks{gap:10px}}
 @media print{header,footer,#editor,dialog,button,#toast{display:none}main{display:block}.stage{print-color-adjust:exact;max-width:500px}}
+.photoPanel{display:grid;grid-template-columns:29% 1fr;gap:16px;align-items:center;background:#f6eeeb;padding:15px;border-radius:18px;margin:16px 0 20px}
+#imageBox{display:grid;place-items:center;background:#fffaf7;border-radius:12px;aspect-ratio:1;overflow:hidden;border:1px dashed #bca79f}
+#imageBox svg{width:36px;height:36px;color:var(--wine)}
+#imageBox img{width:100%;height:100%;min-height:0;object-fit:contain}
+#pick,#discard{margin:8px 0;font-size:13px;padding:9px}
+#storageError{color:var(--wine)}
+#storePiece:disabled{opacity:.55}
+.pic.shot{background:#fff;object-fit:contain;mix-blend-mode:normal;border-radius:10px;border:1px solid #49322515;height:auto}
+.stage .shot{box-shadow:0 6px 15px #45352515;width:43%;left:4%;top:3%;transform:rotate(-4deg)}
+.stage .shot.Bottom{left:53%;transform:rotate(4deg)}
+.stage .shot.Shoes{left:28%;width:27%;top:62%;clip-path:none}
+.stage .shot.One-piece{width:61%}
+.stage .shot.One-piece+.Shoes{left:64%;top:48%}
+@media(max-width:440px){.photoPanel{padding:12px;gap:10px}#discard{margin:0 0 6px}#piece .grid>*{min-width:0}}

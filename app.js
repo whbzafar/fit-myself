@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id)
 const paths={
+ camera:'M2 7h5l2-3h6l2 3h5v13H2zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
  closet:'M3 3h18v18H3zM12 3v18M9 11v2m6-2v2',
  saved:'M6 3h12v18l-6-4-6 4z',
  plus:'M5 12h14M12 5v14',close:'M5 5l14 14M19 5L5 19',
@@ -25,6 +26,7 @@ let data
 try{data=JSON.parse(localStorage.getItem(key))}catch{}
 data ||= {items:examples(),days:[newDay()],saved:[],index:0,focus:0,previous:''}
 const {items,days,saved}=data
+data.photos ||= {}
 let result,timer
 const current=()=>days[data.index]
 const ids=look=>look.map(x=>x.id).join('/')
@@ -38,6 +40,8 @@ function note(text){
   timer=setTimeout(()=>$('toast').textContent='',2800)
 }
 function pic(x){
+  const photo=data.photos[x.id]
+  if(photo)return '<img alt="" class="pic shot '+x.kind+'" src="'+esc(photo)+'">'
   const shapes={Top:paths.Everyday,Bottom:'M6 2h12l2 20h-6l-2-13-2 13H4z','One-piece':'M8 2l-3 3 2 4 2-1-5 14h16L15 8l2 1 2-4-3-3q-4 5-8 0z',Shoes:'M2 15l6-2 5-6 5 3 3-1 1 9H2z'}
   const prop=x.id<9?'background-position:'+(x.id%3)*50+'% '+Math.floor(x.id/3)*50+'%':'color:'+palette[x.color]
   return '<span aria-hidden="true" class="pic '+x.kind+(x.id<9?'':' custom')+'" style="'+prop+'">'+(x.id<9?'':'<svg viewBox="0 0 24 24"><path d="'+shapes[x.kind]+'"/></svg>')+'</span>'
@@ -59,7 +63,7 @@ function render(){
     <div class="line"><h3>Occasion</h3>${days.length>1?'<button class="text" id="remove">Remove day</button>':''}</div>
     <div class="grid">${Object.keys(events).map(e=>`<button data-event="${e}" class="choice" aria-pressed="${d.event===e}">${icon(e)}${e}</button>`).join('')}</div>
     <div class="checks">${dayFilter('long','Long sleeves',d)}${dayFilter('flat','Flat shoes',d)}</div>
-    <div class="line"><span>${items.some(x=>x.id<9&&x.available)?'Sample wardrobe':'My wardrobe'} · ${items.filter(x=>x.available).length} pieces</span><button class="text" id="edit">${icon('edit')} Edit pieces</button></div>
+    <div class="line"><span>${items.some(x=>x.id<9&&x.available)?items.some(x=>x.id>=9&&x.available)?'Includes samples':'Sample wardrobe':'My wardrobe'} · ${items.filter(x=>x.available).length} pieces</span><button class="text" id="edit">${icon('edit')} Edit pieces</button></div>
     <button class="primary" id="mix">${look?d.lock?icon('lock')+'Unlock to change':icon('mix')+'Try another look':'Review wardrobe'}</button>`
   let preview=$('preview')
   if(!look){
@@ -81,16 +85,24 @@ function modal(title,html){
   $('modal').scrollTop=0
 }
 function wardrobe(){
-  modal('Wardrobe',`<p>Tick pieces available for this plan. Each top or one-piece can be worn once. Changes unlock affected looks.</p>
-    <button id="new" class="primary">${icon('plus')}Add a piece</button>
+  modal('Wardrobe',`<p>Add a photo or enter details by hand. Tick pieces to use in your plan. Hide samples to use only your own clothes.</p>
+    <button id="new" class="primary">${icon('camera')}Add a piece</button>
     <div class="line"><h3>Available pieces</h3><button class="text" id="samples">${items.some(x=>x.id<9&&x.available)?'Hide':'Use'} samples</button></div>
-    ${items.map(x=>`<div class="line entry"><label><input data-toggle="${x.id}" type="checkbox" ${x.available?'checked':''}>${pic(x)}<span style="overflow-wrap:anywhere">${esc(x.name)}<br><small>${levels[x.level]} · ${x.kind}</small></span></label>
+    ${[...items].sort((a,b)=>Number(b.id>=9)-Number(a.id>=9)).map(x=>`<div class="line entry"><label><input data-toggle="${x.id}" type="checkbox" ${x.available?'checked':''}>${pic(x)}<span style="overflow-wrap:anywhere">${esc(x.name)}<br><small>${levels[x.level]} · ${x.kind}</small></span></label>
     ${x.id>=9?'<button class="text" data-edit="'+x.id+'">Edit</button>':''}</div>`).join('')}
     <button class="primary" id="done">See plan</button>`)
 }
 function piece(x={name:'',kind:'Top',color:'Ink',level:2,flat:true,long:false}){
   const list=(opts,v)=>opts.map(k=>'<option '+(v===k?'selected':'')+'>'+k+'</option>').join('')
-  modal(x.id?'Edit piece':'Add a piece',`<form id="piece"><label>Piece name<input required maxlength="44" name="title" placeholder="e.g. Olive linen shirt" value="${esc(x.name)}"></label>
+  modal(x.id?'Edit piece':'Add a piece',`<form id="piece">
+    <div class="photoPanel"><div id="imageBox"></div><div>
+      <small>On this device</small>
+      <input type="file" id="upload" accept="image/jpeg,image/png,image/webp" hidden>
+      <button type="button" class="outline" id="pick">Add photo</button>
+      <button type="button" class="text" id="discard">Remove photo</button>
+      <span class="sub" id="photoStatus" role="status">Centre one piece on a plain, contrasting background. Leave space around it.</span>
+    </div></div>
+    <label>Piece name<input required maxlength="44" name="title" placeholder="e.g. Olive linen shirt" value="${esc(x.name)}"></label>
     <label>Category<select id="kind" name="kind">${list(['Top','Bottom','Shoes','One-piece'],x.kind)}</select></label>
     <div class="grid"><label>Colour<select name="color">${list(Object.keys(palette),x.color)}</select></label>
     <label>Dress level<select name="level">${list(levels.slice(1),levels[x.level])}</select></label></div>
@@ -98,7 +110,7 @@ function piece(x={name:'',kind:'Top',color:'Ink',level:2,flat:true,long:false}){
     <div id="materials" class="grid"><label>Fit<select name="fit">${list(['Unspecified',...fits],x.fit)}</select></label>
     <label>Fabric<select name="fabric">${list(['Unspecified',...fabrics],x.fabric)}</select></label></div>
     <div id="traits"></div><p>Dressier pieces can also appear in casual looks.</p>
-    <button class="primary">Save piece</button></form>
+    <p id="storageError" role="alert"></p><button id="storePiece" class="primary">Save piece</button></form>
     ${x.id?'<button id="delete" class="text">Remove piece</button>':''}<button id="back" class="text">Back to wardrobe</button>`)
   const traits=()=>{
     const k=$('kind').value
@@ -108,18 +120,37 @@ function piece(x={name:'',kind:'Top',color:'Ink',level:2,flat:true,long:false}){
   }
   $('kind').onchange=traits
   traits()
+  const photoDraft=setupPhoto({photo:data.photos[x.id]})
   $('piece').onsubmit=e=>{
     e.preventDefault()
     const f=new FormData(e.target),name=f.get('title').trim(),kind=f.get('kind')
     if(!name){e.target.elements.title.value='';e.target.reportValidity();return}
-    if(!x.id){x.id=Date.now();items.push(x)}
-    invalidate(x.id)
+    if($('storePiece').disabled)return
+    const original={...x}
+    const wasNew=!x.id
+    if(wasNew){x.id=Date.now();items.push(x)}
+    const before=data.photos[x.id]
+    const draft=photoDraft()
+    if(draft)data.photos[x.id]=draft
+    else delete data.photos[x.id]
     Object.assign(x,{style:f.get('style'),fit:kind==='Shoes'?'':f.get('fit'),fabric:kind==='Shoes'?'':f.get('fabric'),full:f.has('full')})
     Object.assign(x,{name,kind,available:true,color:f.get('color'),level:levels.indexOf(f.get('level')),flat:kind==='Shoes'&&f.has('trait'),long:kind!=='Shoes'&&f.has('trait')})
+    if(draft || before){
+      try{localStorage.setItem(key,JSON.stringify(data))}
+      catch{
+        if(before)data.photos[x.id]=before
+        else delete data.photos[x.id]
+        if(wasNew){items.pop();delete x.id}
+        else Object.assign(x,original)
+        $('storageError').textContent='Unable to save. Check browser storage or remove the photo and retry.'
+        return
+      }
+    }
+    invalidate(x.id)
     render();wardrobe()
   }
   if(x.id)$('delete').onclick=()=>{
-    invalidate(x.id);items.splice(items.indexOf(x),1);render();wardrobe()
+    delete data.photos[x.id];invalidate(x.id);items.splice(items.indexOf(x),1);render();wardrobe()
   }
 }
 function invalidate(id){
@@ -127,10 +158,10 @@ function invalidate(id){
   data.previous='';data.focus=0
 }
 function savedLooks(){
-  modal('Saved looks',saved.length?'<p>Snapshots saved on this browser. Editing your wardrobe won’t change them.</p>'+saved.map((s,i)=>`<div class="entry"><div class="line"><strong>${s.event}</strong><button class="text" data-unsave="${i}">Remove</button></div><div class="row">${s.look.map(pic).join('')}</div>${s.look.map(x=>esc(x.name)).join(' · ')}</div>`).join(''):'<p>Use the bookmark on a look to keep it here.</p>')
+  modal('Saved looks',saved.length?'<p>Snapshots saved on this browser. Details stay as saved. Photos follow the wardrobe and disappear if you remove them.</p>'+saved.map((s,i)=>`<div class="entry"><div class="line"><strong>${s.event}</strong><button class="text" data-unsave="${i}">Remove</button></div><div class="row">${s.look.map(pic).join('')}</div>${s.look.map(x=>esc(x.name)).join(' · ')}</div>`).join(''):'<p>Use the bookmark on a look to keep it here.</p>')
 }
 function help(){
-  modal('How it works','<p>Start with nine examples. In Wardrobe, hide the samples and enter your own pieces. Custom pieces use colour illustrations.</p><p>Everyday accepts casual or dressier pieces. Work and dinner start at smart. Wedding uses dressy pieces. Always check the host’s instructions.</p><p>Try another look cycles through suitable combinations. Lock favourites before changing another day. Changing an occasion or filter unlocks that day. The planner checks all days together and prefers simpler colour pairings.</p><p>All calculations run on this device. Clearing site data removes your wardrobe and saved looks. Anyone with this browser profile can see them.</p><button id="reset" class="outline">Reset local data</button>')
+  modal('How it works','<p>Start with nine examples. In Wardrobe, hide the samples and enter your own pieces. Add one garment photo at a time. Shape and colour estimates work best on a contrasting plain surface. Review them before saving. Photos are resized and stored in this browser. Removing a photo also removes it from saved looks.</p><p>Everyday accepts casual or dressier pieces. Work and dinner start at smart. Wedding uses dressy pieces. Always check the host’s instructions.</p><p>Try another look cycles through suitable combinations. Lock favourites before changing another day. Changing an occasion or filter unlocks that day. The planner checks all days together and prefers simpler colour pairings.</p><p>All calculations run on this device. Clearing site data removes your wardrobe and saved looks. Anyone with this browser profile can see them.</p><button id="reset" class="outline">Reset local data</button>')
 }
 document.addEventListener('click',e=>{
   const btn=e.target.closest('button')
@@ -170,7 +201,7 @@ document.addEventListener('click',e=>{
       else {data.focus=data.index;data.previous=ids(look)}
       break
     }
-    case 'reset':return modal('Reset this browser?','<p>This clears your pieces, saved looks and day plan.</p><button id="confirm" class="primary">Clear and start again</button>')
+    case 'reset':return modal('Reset this browser?','<p>This clears your profile, photos, pieces, saved looks and day plan.</p><button id="confirm" class="primary">Clear and start again</button>')
     case 'confirm':try{localStorage.removeItem(key)}catch{}location.reload();return
     case 'close':case 'done':return $('modal').close()
     default:return

@@ -47,7 +47,7 @@ function planLooks(items, days, offset = 0, focus = 0, previous = '', profile = 
         if (day.lock && day.lock !== look.map(x => x.id).join('/')) continue
         const colours = new Set(look.filter(x => !['Ink','Ivory','Sand','Black','Brown'].includes(x.color)).map(x => x.color))
         const excess = look.reduce((s,x) => s + x.level - day.level,0)
-        looks.push({look,score: excess/ look.length + Math.max(0,colours.size-1)*1.5 - preference(look,profile).bonus})
+        looks.push({look,score: look.filter(x=>x.id<9).length / look.length * 2 + excess/ look.length + Math.max(0,colours.size-1)*1.5 - preference(look,profile).bonus})
       }
     }
     return looks.sort((a,b) => a.score-b.score)
