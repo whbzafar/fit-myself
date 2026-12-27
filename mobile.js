@@ -63,7 +63,8 @@ function parseBackup(text){
       check(list(p[k],10)&&p[k].every(shade))
     }
   }
-  check(flags(d,['dnaOff'])&&(!d.start||date(d.start)))
+  if(d.comfort!==undefined)check(list(d.comfort,4000)&&d.comfort.every(x=>object(x)&&has(x.id)&&occasion(x.event)&&[1,-1].includes(x.vote))&&new Set(d.comfort.map(x=>x.event+'|'+x.id)).size===d.comfort.length)
+  check(flags(d,['dnaOff','memoryOff'])&&(!d.start||date(d.start)))
   if(d.packed!==undefined)check(list(d.packed)&&d.packed.every(id))
   if(d.tasks!==undefined)check(list(d.tasks)&&d.tasks.every(t=>object(t)&&string(t.label)&&Number.isInteger(t.offset)&&t.offset>=-7&&t.offset<=2&&t.event==='Personal'))
   if(d.finished!==undefined)check(list(d.finished)&&d.finished.every(t=>string(t)&&Array.isArray(JSON.parse(t))))

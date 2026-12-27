@@ -66,12 +66,15 @@ function recommendation(day,look){
 function dailyPick(day,look){
   if(!look||day.lock)return ''
   const choices=look.flatMap((_,slot)=>replacements(items,result.looks,data.index,slot,day,data.profile).filter(x=>x.id>=9))
-  if(!choices.length)return ''
+  const avoid=new Set((memoryNotes()||[]).filter(r=>r.event===day.event&&r.vote<0).map(r=>r.id))
+  const rejected=new Set(data.ratings.filter(r=>r.vote<0).map(r=>r.key))
+  const suitable=choices.filter(x=>!avoid.has(x.id)&&!rejected.has(ratingKey(look.map(y=>y.kind===x.kind?x:y),day)))
+  if(!suitable.length)return ''
   const recent=new Map()
   for(const w of data.worn)for(const x of w.parts)if(!recent.has(x.id))recent.set(x.id,w.date)
   const favourite=x=>Number(data.profile?.love?.includes(x.color)||!!data.profile?.style&&data.profile.style===x.style)
-  choices.sort((a,b)=>(recent.get(a.id)||'').localeCompare(recent.get(b.id)||'')||favourite(b)-favourite(a)||a.id-b.id)
-  const best=choices.filter(x=>recent.get(x.id)===recent.get(choices[0].id)&&favourite(x)===favourite(choices[0]))
+  suitable.sort((a,b)=>(recent.get(a.id)||'').localeCompare(recent.get(b.id)||'')||favourite(b)-favourite(a)||a.id-b.id)
+  const best=suitable.filter(x=>recent.get(x.id)===recent.get(suitable[0].id)&&favourite(x)===favourite(suitable[0]))
   const x=best[Math.floor(Date.parse(careDate())/86400000)%best.length]
   return '<button id="dailyPick" data-piece="'+x.id+'">'+pic(x)+'<span><small>Try a different piece</small>'+itemLabel(x)+'</span><span>Preview →</span></button>'
 }
@@ -81,9 +84,11 @@ function previewPick(){
   if(!x||!look||day.lock)return
   const slot=look.findIndex(t=>t.kind===x.kind)
   if(slot<0||!replacements(items,result.looks,data.index,slot,day,data.profile).some(t=>t.id===x.id))return
+  const last=data.worn.find(w=>w.parts.some(t=>t.id===x.id))?.date
   const next=look.slice()
   next[slot]=x
   modal('Try a different piece','<div class="pickPreview"><div class="stage">'+next.map(pic).join('')+'</div><p>'+next.map(itemLabel).join(' · ')+'</p></div>'+
+    (last?'<p><span>Last worn</span> · '+itemLabel(x)+' · '+esc(last)+'</p>':'')+
     '<p>Suggestions favour less recently worn pieces. Other days stay the same.</p><button class="primary" id="applyPick">Use and lock look</button><button class="text" id="done">Cancel</button>')
   $('applyPick').onclick=()=>applyReplacement(next)
 }

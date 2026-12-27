@@ -11,6 +11,7 @@ function feedbackBar(look,day){
   return `<div class="feedback"><span>Would you wear it?</span>
     <button data-vote="1" aria-pressed="${vote===1}">Yes</button>
     <button data-vote="-1" aria-pressed="${vote===-1}">Not for me</button></div>
+    <button class="text" id="styleMemory">Style memory</button>
     ${learned>.1?'<span class="sub">Similar to a look you liked for this occasion.</span>':''}
     ${day.weather?'<p><b>'+esc(day.weather)+'</b> · '+esc(weatherTips[day.weather])+'</p>':''}`
 }
@@ -191,7 +192,7 @@ function openCoach(){
     const required=[...next.keep,...fixed]
     const accept=look=>required.every(id=>look.some(x=>x.id===id))&&!look.some(x=>next.skip.includes(x.id))
     const previous=req.another&&before.look?ids(before.look):''
-    next.look=planLooks(pool,[next.day],0,0,previous,data.profile,data.ratings,data.dnaOff?[]:currentDNA().signals,accept).looks[0]
+    next.look=planLooks(pool,[next.day],0,0,previous,data.profile,data.ratings,data.dnaOff?[]:currentDNA().signals,accept,null,memoryNotes()).looks[0]
     next.changed=true
     remember()
     state=next

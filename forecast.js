@@ -141,7 +141,7 @@ function openForecast(){
     const reserved=new Set(result.looks.filter((_,i)=>i!==index).map(l=>l[0].id))
     const pool=items.filter(x=>!reserved.has(x.id))
     function suggest(previous=''){
-      const look=previousLook||planLooks(pool,[day],0,0,previous,data.profile,data.ratings,data.dnaOff?[]:currentDNA().signals,null,l=>forecastBonus(l,f)).looks[0]
+      const look=previousLook||planLooks(pool,[day],0,0,previous,data.profile,data.ratings,data.dnaOff?[]:currentDNA().signals,null,l=>forecastBonus(l,f),memoryNotes()).looks[0]
       previousLook=null
       selectedLook=look
       const slot=$('skyOutfit')

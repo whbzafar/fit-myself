@@ -21,6 +21,7 @@ function styleNotes(look,day,p){
   return '<div class="notes"><div class="line"><b>'+(day.special?esc(day.special):esc(day.event)+' styling')+'</b><span class="dots" aria-hidden="true">'+colours.map(swatch).join('')+'</span></div>'+
     (day.special?'':'<p>'+esc(occasionStyle(look,day.event).advice)+'</p>')+occasions.guidance(day,look,p).map(t=>'<p>'+esc(t)+'</p>').join('')+
     '<details><summary>Why this look?</summary><p>'+esc(levels[day.level])+' or dressier · '+colours.map(esc).join(' + ')+'</p>'+
+    memoryReasons(look,day)+
     (reasons.length?'<p>Matches your choices · '+reasons.map(esc).join(' · ')+'</p>':'')+
     (look.some(x=>x.id<9)?'<p>Includes sample pieces. Hide samples in Wardrobe to use only your clothes.</p>':'<p>Every piece comes from your wardrobe.</p>')+
     '</details></div>'

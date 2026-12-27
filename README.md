@@ -172,3 +172,11 @@ Open Daily briefing above the planner. The calendar uses the device date, even w
 After an optional weather lookup, the briefing can show the last viewed forecast period for today's date for up to an hour when opened. It may be for a different city. Reloading clears it. No background requests or push reminders.
 
 Run node build.cjs then node briefing.test.cjs with Edge and playwright-core. Set FIT_TEST_URL for a hosted check.
+
+## Milestone 26 | Adaptive personal style
+
+Open Style memory below the outfit vote or in Style DNA. Mark a piece comfortable or uncomfortable for this occasion category. Tap again to remove. Review the preview and save, or cancel to discard. Comfort is a ranking preference, not a garment exclusion. Locks and explicit selections still take precedence.
+
+The planner, stylist and weather assistant learn pairs from the latest 30 ratings. Two more positive than negative distinct combinations for the same occasion favour a pair, and the reverse reduces its score. Remove individual votes to correct the evidence. Switching off comfort and pairings preserves notes and leaves regular ratings and Style DNA independent. Daily rediscovery skips uncomfortable alternatives when active and avoids previously rejected combinations.
+
+Notes stay in browser storage and local backups. Run node build.cjs and node adaptive.test.cjs with Edge and playwright-core.

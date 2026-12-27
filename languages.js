@@ -1,5 +1,18 @@
 // Keys are UI strings. Stored categories, preferences and IDs never change language.
-const translations = `Daily briefing|روزانہ کی جھلک|दिन की झलक|ملخص اليوم
+const translations = `Last worn|آخری بار پہنا|पिछली बार पहना|آخر مرة ارتديتها
+Style memory|انداز کی یادداشت|स्टाइल की यादें|ذاكرة الأناقة
+Comfortable|آرام دہ|आरामदायक|مريح
+Uncomfortable|غیر آرام دہ|असुविधाजनक|غير مريح
+Use comfort and pairings|آرام اور جوڑیوں کو مدنظر رکھیں|आराम और जोड़ियों का उपयोग करें|راعِ الراحة والتنسيقات
+Tap again to forget. Changes apply to this occasion only.|ہٹانے کے لیے دوبارہ دبائیں۔ صرف اس موقع کے لیے۔|हटाने के लिए दोबारा दबाएँ। बदलाव केवल इस अवसर के लिए हैं।|اضغط مجددًا للحذف. التغييرات تخص هذه المناسبة فقط.
+Other comfort notes|آرام کے دیگر نوٹ|आराम के अन्य नोट|ملاحظات الراحة الأخرى
+Learned pairings|آپ کی رائے سے سیکھی گئی جوڑیاں|आपकी राय से सीखी जोड़ियाँ|تنسيقات مستفادة من تقييماتك
+Rate two different looks with the same pair to start.|ایک ہی جوڑی والے دو مختلف لباس کی درجہ بندی کریں۔|एक ही जोड़ी वाले दो अलग लुक को रेट करें।|قيّم إطلالتين مختلفتين فيهما القطعتان نفسيهما للبدء.
+Outfit ratings|لباس کی درجہ بندی|पहनावे की रेटिंग|تقييمات الإطلالات
+After saving|محفوظ کرنے کے بعد|सहेजने के बाद|بعد الحفظ
+Save changes|تبدیلیاں محفوظ کریں|बदलाव सहेजें|حفظ التغييرات
+Locked|مقفل|लॉक किया गया|مقفل
+Daily briefing|روزانہ کی جھلک|दिन की झलक|ملخص اليوم
 Good morning|صبح بخیر|सुप्रभात|صباح الخير
 Good afternoon|دوپہر بخیر|नमस्कार|طاب يومك
 Good evening|شام بخیر|शुभ संध्या|مساء الخير

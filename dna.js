@@ -46,8 +46,9 @@ if(typeof module!=='undefined')module.exports=styleDNA
 function currentDNA(){
   return styleDNA(data.ratings,saved,data.worn)
 }
+function memoryNotes(){return data.memoryOff?null:data.comfort||[]}
 function planWithDNA(...args){
-  return planLooks(...args,data.dnaOff?[]:currentDNA().signals)
+  return planLooks(...args,data.dnaOff?[]:currentDNA().signals,null,null,memoryNotes())
 }
 function dnaActions(look){
   const recorded=look&&data.worn.some(w=>w.date===careDate()&&w.key===ids(look))
@@ -87,7 +88,7 @@ function openDNA(){
   }
   modal('Personal Style DNA','<section class="dnaBody">'+
     '<div class="dnaHero"><small>Distinct outfits</small><strong>'+size+'</strong><div>'+data.ratings.length+' ratings · '+saved.length+' saved · '+data.worn.length+' wears</div></div>'+
-    '<h3>Your choices</h3><p>'+([...new Set(stated)].map(esc).join(' · ')||'No preferences')+'</p>'+
+    '<button class="outline" id="dnaMemory">Style memory</button><h3>Your choices</h3><p>'+([...new Set(stated)].map(esc).join(' · ')||'No preferences')+'</p>'+
     (p.avoid?.length?'<p>Avoid · '+p.avoid.map(esc).join(' · ')+'</p>':'')+
     '<button class="text" id="personaliseDNA">Edit preferences →</button>'+
     '<h3>Patterns across outfits</h3>'+
@@ -99,6 +100,7 @@ function openDNA(){
     '<h3>Wear history</h3><p>Last 30 wears on this device</p>'+
     data.worn.map((w,i)=>'<div class="dnaHistory"><div><bdi>'+esc(w.date)+'</bdi> · '+esc(w.event)+'<span class="sub">'+describe(w.parts)+'</span></div><button class="text" data-unwear="'+i+'">Remove</button></div>').join('')+
     '<button class="primary" id="done">See plan</button></section>')
+  $('dnaMemory').onclick=openMemory
   $('personaliseDNA').onclick=startProfile
   $('useDNA').onchange=e=>{
     data.dnaOff=!e.target.checked

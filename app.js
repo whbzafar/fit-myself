@@ -178,6 +178,7 @@ function piece(x={name:'',kind:'Top',color:'Ink',level:2,flat:true,long:false}){
     render();wardrobe()
   }
   if(x.id)$('delete').onclick=()=>{
+    if(data.comfort)data.comfort=data.comfort.filter(row=>row.id!==x.id)
     data.worn=data.worn.filter(w=>!w.parts.some(item=>item.id===x.id))
     data.ratings=data.ratings.filter(r=>!r.parts.some(item=>item.id===x.id));data.packed=data.packed?.filter(id=>id!==x.id);delete data.photos[x.id];items.splice(items.indexOf(x),1);invalidate(x.id);render();wardrobe()
   }
@@ -234,6 +235,7 @@ document.addEventListener('click',e=>{
   else if(a.edit)return piece(items.find(x=>x.id===Number(a.edit)))
   else if(a.unsave!==undefined){saved.splice(Number(a.unsave),1);render();return savedLooks()}
   else switch(btn.id){
+    case 'styleMemory':return openMemory()
     case 'guide':case 'guideAgain':return openGuide()
     case 'scanCloset':return scanCloset()
     case 'dockCloset':return wardrobe()

@@ -801,3 +801,18 @@ html{scroll-padding-bottom:calc(82px + env(safe-area-inset-bottom))}
 #briefBody .briefHero button{display:inline-flex;justify-content:center;align-items:center;width:auto;padding:8px;font-size:13px;margin:0}
 #briefBody .briefHero h3{font:28px Georgia,serif}
 #briefBody .briefHero small{letter-spacing:1px}
+
+#memory{overflow-wrap:anywhere}
+#memory .memoryHero,#memoryPreview{background:var(--rose);border-radius:18px;padding:18px;margin:16px 0;line-height:1.5}
+#memory .memoryHero h3{font:26px Georgia,serif;margin:5px 0;color:var(--wine)}
+#memory .memoryHero p{margin:4px 0}
+#memory .memoryPiece{display:grid;grid-template-columns:17% 1fr;gap:12px;align-items:center}
+#memory .pic{width:100%;border-radius:10px;object-fit:contain}
+#memory .pic.Shoes:not(.custom):not(.shot){clip-path:inset(26% 0 0);transform:translateY(-10%)}
+#memory .pic.Bottom:not(.custom):not(.shot){background-size:300% 237%;background-position-y:57.7%!important}
+#memory .memoryVotes{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#memory .memoryVotes button{font-size:13px;border:1px solid var(--edge);border-radius:12px;padding:8px;background:var(--paper);color:var(--ink)}
+#memory .memoryVotes button[aria-pressed=true]{background:var(--wine);color:var(--paper)}
+#memory .memoryPiece,#memory .memoryPair,#memory details{border-bottom:1px solid var(--edge);padding:12px 0;line-height:1.5}
+#memory summary{color:var(--wine);cursor:pointer}
+#memoryPreview small{display:block;margin-bottom:6px}
