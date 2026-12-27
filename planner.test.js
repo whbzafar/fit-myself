@@ -56,3 +56,8 @@ testShape(null,()=>false)
 const own=[{...closet[0],id:1},...closet]
 assert.equal(solve(own,[day]).looks[0][0].id,10)
 console.log('Silhouette, colour and wardrobe priority checks passed')
+testShape('Shoes',(x,y)=>(y<9&&x<18)||(y>33&&y<90&&x<41))
+const darkShirt=[]
+for(let y=0;y<80;y++)for(let x=0;x<80;x++)
+  darkShirt.push(...(x>10&&x<70&&y>5&&y<75?[72,24,35]:[255,255,255]),255)
+assert.equal(scan(darkShirt,80,80,{Black:'#282628',Wine:'#792438'}).color,'Wine')

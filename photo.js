@@ -19,22 +19,36 @@ function scanPiece(pixels,w,h,colours) {
       samples.push(p)
     }
   })
-  const outline=rows.filter(row=>row.length>=Math.max(2,w*.04))
+  // Ignore unrelated objects separated by clear horizontal space.
+  let outline=[],group=[]
+  for(const row of rows){
+    if(row.length<Math.max(2,w*.04)){group=[];continue}
+    group.push(row)
+    if(group.length>outline.length)outline=group
+  }
   if(noise>35||samples.length<all.length*.055||samples.length>all.length*.92||outline.length<5)return {}
   const span=r=>r[r.length-1]-r[0]+1
   const width=Math.max(...outline.map(span))
   const ratio=outline.length/width
   const band=(a,b)=>outline.slice(Math.floor(outline.length*a),Math.ceil(outline.length*b))
   const upper=median(band(.1,.36).map(span)),lower=median(band(.68,.93).map(span))
-  const legs=band(.58,.94).filter(r=>r.some((x,i)=>i && x-r[i-1]>width*.07)).length>outline.length*.18
+  const legs=band(.58,.94).filter(r=>r.some((x,i)=>i && x-r[i-1]>width*.045 && r[i-1]<w*.55 && x>w*.45)).length>outline.length*.18
   let kind
-  if(ratio<.59)kind='Shoes'
+  if(ratio<.78)kind='Shoes'
   else if(legs && ratio>1.12)kind='Bottom'
   else if(ratio>1.3 && lower>upper*1.12)kind='One-piece'
   else if(ratio>1.52 && upper<lower*1.22)kind='Bottom'
   else if(ratio<1.35 || upper>lower*1.22)kind='Top'
   const rgb=[0,1,2].map(i=>median(samples.map(p=>p[i])))
-  const score=hex=>distance(rgb,hex.slice(1).match(/../g).map(s=>parseInt(s,16)))
+  // Compare channel differences as well as brightness for dark fabrics.
+  const chroma=([r,g,b])=>{
+    const scale=110/Math.max(36,r,g,b)
+    return [(r-g)*scale,(g-b)*scale,(b-r)*scale]
+  }
+  const score=hex=>{
+    const ref=hex.slice(1).match(/../g).map(s=>parseInt(s,16))
+    return distance(rgb,ref)+.6*distance(chroma(rgb),chroma(ref))
+  }
   const color=Object.keys(colours).sort((a,b)=>score(colours[a])-score(colours[b]))[0]
   return {kind,color}
 }
