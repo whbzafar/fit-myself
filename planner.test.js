@@ -61,3 +61,21 @@ const darkShirt=[]
 for(let y=0;y<80;y++)for(let x=0;x<80;x++)
   darkShirt.push(...(x>10&&x<70&&y>5&&y<75?[72,24,35]:[255,255,255]),255)
 assert.equal(scan(darkShirt,80,80,{Black:'#282628',Wine:'#792438'}).color,'Wine')
+const field=new Uint8ClampedArray(30*30*4).fill(255)
+for(let y=6;y<24;y++)for(let x=7;x<23;x++){
+  if(y!==14||x!==14)field.set([21,45,109,255],(30*y+x)*4)
+}
+assert.equal(scan.isolate(field,30,30),true)
+assert.equal(field[3],0)
+assert.equal(field[(14*30+14)*4+3],255)
+assert.equal(field[(11*30+11)*4+3],255)
+assert.equal(scan.isolate(new Uint8Array(400).fill(255),10,10),false)
+const example=[1,.75,1,.9,.7,.7,.68,0]
+assert.equal(scan.recogniseShape(example,[]).kind,'Top')
+assert.deepEqual(scan.recogniseShape(example,[{kind:'One-piece',vector:example}]),{kind:'One-piece',learned:true})
+const occasionCloset=[...closet.slice(0,3),{...closet[4],id:21},{...closet[3],id:22,level:3}]
+const shoesFor=event=>solve(occasionCloset,[{event,level:2}]).looks[0].at(-1).id
+assert.equal(shoesFor('Work'),21)
+assert.equal(shoesFor('Dinner'),22)
+assert.equal(solve(occasionCloset,[{event:'Dinner',level:2,flat:true}]).looks[0].at(-1).id,21)
+console.log('Cutout, local learning and occasion checks passed')

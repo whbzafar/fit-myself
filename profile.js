@@ -13,11 +13,17 @@ function dayFilter(key,label,day){
   const required=data.profile?.[key] || (key==='long' && data.profile?.modest)
   return `<label><input type="checkbox" id="${key}" ${required||day[key]?'checked':''} ${required?'disabled':''}>${label}${required?' · Profile':''}</label>`
 }
-function matchSummary(look,p){
-  if(!p)return ''
-  const reasons=preference(look,p).reasons
-  const names=reasons.length?reasons.map(esc).join(' · '):'Closest available match for this occasion'
-  return '<div class="rationale"><b>✧ Your match</b> '+names+'</div>'
+function styleNotes(look,day,p){
+  const reasons=preference(look,p||{}).reasons
+  if(day.flat&&!reasons.includes('Flat shoes'))reasons.push('Flat shoes')
+  if(day.long&&!p?.modest&&!reasons.includes('Long sleeves'))reasons.push('Long sleeves')
+  const colours=[...new Set(look.map(x=>x.color))]
+  return '<div class="notes"><div class="line"><b>'+esc(day.event)+' styling</b><span class="dots" aria-hidden="true">'+colours.map(swatch).join('')+'</span></div>'+
+    '<p>'+esc(occasionStyle(look,day.event).advice)+'</p>'+
+    '<details><summary>Why this look?</summary><p>'+esc(levels[day.level])+' or dressier · '+colours.map(esc).join(' + ')+'</p>'+
+    (reasons.length?'<p>Matches your choices · '+reasons.map(esc).join(' · ')+'</p>':'')+
+    (look.some(x=>x.id<9)?'<p>Includes sample pieces. Hide samples in Wardrobe to use only your clothes.</p>':'<p>Every piece comes from your wardrobe.</p>')+
+    '</details></div>'
 }
 function startProfile(){
   const draft=structuredClone(data.profile || {love:[],avoid:[],budget:'Spend nothing'})

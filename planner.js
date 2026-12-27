@@ -1,3 +1,29 @@
+function occasionStyle(look,event){
+  const first=look[0],shoe=look[look.length-1]
+  const accent=look.find(x=>['Wine','Rose','Olive','Sky','Blue'].includes(x.color))
+  const tailored=look.find(x=>x.fit==='Tailored')
+  const relaxed=look.find(x=>x.fit==='Relaxed')
+  const formal=look.find(x=>x.style==='Formal'||x.style==='Traditional')
+  const dark=look.find(x=>['Black','Ink','Wine'].includes(x.color))
+  switch(event){
+    case 'Work':
+      return {bonus:(tailored ? 0.42:0)+(shoe.flat ? 0.18:0),
+        advice:tailored?'Build the work look around '+tailored.name+' for structure. Keep accessories simple.':
+        'For work, keep the focus on '+first.name+' with one understated accessory.'}
+    case 'Dinner':
+      return {bonus:(dark ? 0.28:0)+(shoe.level===3 ? 0.55:0)+(accent ? 0.18:0),
+        advice:shoe.level===3?'Finish with '+shoe.name+' for a dressier dinner look. Keep accessories simple.':
+        'Let '+(accent||first).name+' be the focal point. Repeat the colour in a small accessory.'}
+    case 'Wedding':
+      return {bonus:formal ? 0.25:0,advice:'Check the invitation before wearing '+(formal||first).name+
+        '. Confirm any colours reserved for the couple and the expected level of formality.'}
+    case 'Everyday':
+      return {bonus:(relaxed ? 0.28:0)+(shoe.flat ? 0.25:0),
+        advice:relaxed?'Start with '+relaxed.name+' for room to move. Balance the relaxed fit with a neater layer.':
+        'Take a short walk in '+shoe.name+' to check comfort before a long day out.'}
+    default:return {bonus:0,advice:''}
+  }
+}
 // Each top or one-piece is worn once. Separates and shoes can be reused.
 const sampleTags = [
   ['Classic','Regular','Cotton'],['Classic','Tailored','Cotton'],['Casual','Relaxed','Cotton'],
@@ -47,7 +73,7 @@ function planLooks(items, days, offset = 0, focus = 0, previous = '', profile = 
         if (day.lock && day.lock !== look.map(x => x.id).join('/')) continue
         const colours = new Set(look.filter(x => !['Ink','Ivory','Sand','Black','Brown'].includes(x.color)).map(x => x.color))
         const excess = look.reduce((s,x) => s + x.level - day.level,0)
-        looks.push({look,score: look.filter(x=>x.id<9).length / look.length * 2 + excess/ look.length + Math.max(0,colours.size-1)*1.5 - preference(look,profile).bonus})
+        looks.push({look,score: look.filter(x=>x.id<9).length / look.length * 2 + excess/ look.length + Math.max(0,colours.size-1)*1.5 - preference(look,profile).bonus - occasionStyle(look,day.event).bonus})
       }
     }
     return looks.sort((a,b) => a.score-b.score)

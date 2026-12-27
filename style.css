@@ -132,3 +132,17 @@ input,select{width:100%;min-width:0}
 .stage .shot.One-piece{width:61%}
 .stage .shot.One-piece+.Shoes{left:64%;top:48%}
 @media(max-width:440px){.photoPanel{padding:12px;gap:10px}#discard{margin:0 0 6px}#piece .grid>*{min-width:0}}
+.notes{margin-top:16px;border-top:1px solid #dacfc1;padding-top:14px;color:#4d413c}
+.notes b,.notes summary{color:var(--wine);font-size:14px}
+.notes summary{cursor:pointer;font-weight:600;padding:5px 0}
+.notes .dots .dot{border-color:#f4efe8}
+.notes details p{font-size:13px}
+#background{font-size:13px;padding:9px;margin:4px}
+#imageBox.cleared{background:#dfd3c6;border:0}
+#imageBox.cleared img{filter:drop-shadow(0 3px 4px #20160d22)}
+.pic.shot.cutout{background:none;box-shadow:none;border:none;filter:drop-shadow(0 4px 4px #3020141c)}
+.stage .shot.cutout{width:48%;left:1%}
+.stage .shot.cutout.Bottom{left:51%}
+.stage .shot.cutout.Shoes{width:30%;left:27%;top:60%}
+.stage .shot.cutout.One-piece{width:63%}
+.stage .One-piece+.shot.cutout.Shoes{left:65%;top:48%}

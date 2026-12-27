@@ -40,8 +40,8 @@ function note(text){
   timer=setTimeout(()=>$('toast').textContent='',2800)
 }
 function pic(x){
-  const photo=data.photos[x.id]
-  if(photo)return '<img alt="" class="pic shot '+x.kind+'" src="'+esc(photo)+'">'
+  const photo=data.photos[x.id]?.src || data.photos[x.id]
+  if(photo)return '<img alt="" class="pic shot '+(photo.startsWith('data:image/jpeg')?'':'cutout ')+x.kind+'" src="'+esc(photo)+'">'
   const shapes={Top:paths.Everyday,Bottom:'M6 2h12l2 20h-6l-2-13-2 13H4z','One-piece':'M8 2l-3 3 2 4 2-1-5 14h16L15 8l2 1 2-4-3-3q-4 5-8 0z',Shoes:'M2 15l6-2 5-6 5 3 3-1 1 9H2z'}
   const prop=x.id<9?'background-position:'+(x.id%3)*50+'% '+Math.floor(x.id/3)*50+'%':'color:'+palette[x.color]
   return '<span aria-hidden="true" class="pic '+x.kind+(x.id<9?'':' custom')+'" style="'+prop+'">'+(x.id<9?'':'<svg viewBox="0 0 24 24"><path d="'+shapes[x.kind]+'"/></svg>')+'</span>'
@@ -77,7 +77,7 @@ function render(){
     <button id="save" class="round" aria-pressed="${savedHere}" aria-label="${savedHere?'Unsave':'Save'} look">${icon('saved')}</button></div>
     <div class="stage">${look.map(pic).join('')}</div>
     <div class="caption"><div class="line"><h2>${title}</h2><button class="outline" aria-pressed="${!!d.lock}" id="pin">${icon('lock')}${d.lock?'Unlock':'Lock look'}</button></div>
-    <p>${look.map(x=>esc(x.name)).join(' · ')}</p>${matchSummary(look,data.profile)}</div>`
+    <p>${look.map(x=>esc(x.name)).join(' · ')}</p>${styleNotes(look,d,data.profile)}</div>`
 }
 function modal(title,html){
   $('inside').innerHTML='<div class="line"><h2 id="heading">'+title+'</h2><button aria-label="Close" class="round" id="close">'+icon('close')+'</button></div>'+html
@@ -99,7 +99,7 @@ function piece(x={name:'',kind:'Top',color:'Ink',level:2,flat:true,long:false}){
       <small>On this device</small>
       <input type="file" id="upload" accept="image/jpeg,image/png,image/webp" hidden>
       <button type="button" class="outline" id="pick">Add photo</button>
-      <button type="button" class="text" id="discard">Remove photo</button>
+      <button type="button" class="outline" hidden id="background"></button><button type="button" class="text" id="discard">Remove photo</button>
       <span class="sub" id="photoStatus" role="status">Centre one piece on a plain, contrasting background. Leave space around it.</span>
     </div></div>
     <label>Piece name<input required maxlength="44" name="title" placeholder="e.g. Olive linen shirt" value="${esc(x.name)}"></label>
@@ -120,7 +120,7 @@ function piece(x={name:'',kind:'Top',color:'Ink',level:2,flat:true,long:false}){
   }
   $('kind').onchange=traits
   traits()
-  const photoDraft=setupPhoto({photo:data.photos[x.id]})
+  const photoDraft=setupPhoto({id:x.id,photo:data.photos[x.id]})
   $('piece').onsubmit=e=>{
     e.preventDefault()
     const f=new FormData(e.target),name=f.get('title').trim(),kind=f.get('kind')
@@ -161,7 +161,7 @@ function savedLooks(){
   modal('Saved looks',saved.length?'<p>Snapshots saved on this browser. Details stay as saved. Photos follow the wardrobe and disappear if you remove them.</p>'+saved.map((s,i)=>`<div class="entry"><div class="line"><strong>${s.event}</strong><button class="text" data-unsave="${i}">Remove</button></div><div class="row">${s.look.map(pic).join('')}</div>${s.look.map(x=>esc(x.name)).join(' · ')}</div>`).join(''):'<p>Use the bookmark on a look to keep it here.</p>')
 }
 function help(){
-  modal('How it works','<p>Start with nine examples. In Wardrobe, hide the samples and enter your own pieces. Add one garment photo at a time. Shape and colour estimates work best on a contrasting plain surface. Review them before saving. Photos are resized and stored in this browser. Removing a photo also removes it from saved looks.</p><p>Everyday accepts casual or dressier pieces. Work and dinner start at smart. Wedding uses dressy pieces. Always check the host’s instructions.</p><p>Try another look cycles through suitable combinations. Lock favourites before changing another day. Changing an occasion or filter unlocks that day. The planner checks all days together and prefers simpler colour pairings.</p><p>All calculations run on this device. Clearing site data removes your wardrobe and saved looks. Anyone with this browser profile can see them.</p><button id="reset" class="outline">Reset local data</button>')
+  modal('How it works','<p>Start with nine examples. In Wardrobe, hide the samples and enter your own pieces. Add one garment photo at a time. Shape and colour estimates work best on a contrasting plain surface. Compare the cutout with the original before saving. Only the chosen image is kept. When a shape is detected, the category you save helps classify similar pieces on this browser. Remove the photo to forget that example. Photos are resized and stored in this browser. Removing a photo also removes it from saved looks.</p><p>Everyday accepts casual or dressier pieces. Work and dinner start at smart. Wedding uses dressy pieces. Always check the host’s instructions.</p><p>Try another look cycles through suitable combinations. Lock favourites before changing another day. Changing an occasion or filter unlocks that day. The planner checks all days together and prefers simpler colour pairings.</p><p>All calculations run on this device. Clearing site data removes your wardrobe and saved looks. Anyone with this browser profile can see them.</p><button id="reset" class="outline">Reset local data</button>')
 }
 document.addEventListener('click',e=>{
   const btn=e.target.closest('button')
