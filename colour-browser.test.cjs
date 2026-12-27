@@ -1,0 +1,91 @@
+// Run after node build.cjs with playwright-core and Edge installed.
+const {chromium}=require('playwright-core')
+const assert=require('node:assert/strict'),fs=require('node:fs')
+const url=require('node:url').pathToFileURL(require('node:path').resolve('../Fit-Raho.html')).href
+async function test(){
+  const browser=await chromium.launch({channel:'msedge',headless:true,args:['--disable-gpu','--in-process-gpu']})
+  try{
+    const p=await browser.newPage({viewport:{width:430,height:974}})
+    const errors=[]
+    p.on('pageerror',e=>errors.push(e.message))
+    p.setDefaultTimeout(4000)
+    const tap=s=>p.click(s)
+    const state=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('fit-myself.v1')))
+    await p.goto(url)
+    const first=await state()
+    await tap('#colourLab')
+    await tap('#compareColours')
+    for(const vote of [1,1,0]){
+      await tap('[data-tone="'+vote+'"]')
+      await tap('#nextTone')
+    }
+    assert.deepEqual((await state()).colourVotes,[1,1,0])
+    if(process.argv.includes('--preview'))await p.screenshot({path:'../Fit-Raho-colours.png'})
+    await tap('#passport')
+    const file=p.waitForEvent('download')
+    await tap('#downloadColours')
+    const png=fs.readFileSync(await (await file).path())
+    assert.equal(png.readUInt32BE(16),1080)
+    assert.equal(png.readUInt32BE(20),1350)
+    if(process.argv.includes('--preview'))fs.writeFileSync('../Fit-Raho-passport.png',png)
+    await tap('[data-colourtab="1"]')
+    assert.equal(await p.locator('#applyColours').count(),0)
+    await tap('[data-colourtab="2"]')
+    assert.equal(await p.locator('.colourCount').count(),0)
+    await tap('#close')
+    assert.deepEqual(first.days,(await state()).days)
+    await p.evaluate(()=>{
+      const x=JSON.parse(localStorage.getItem('fit-myself.v1'))
+      x.profile={avoid:['Wine'],love:['Ink'],modest:true}
+      for(const [id,kind,color] of [[12,'Top','Sky'],[13,'Bottom','Ink'],[14,'Shoes','Brown'],[15,'One-piece','Blue'],[16,'One-piece','Olive']]){
+        x.items.push({id,kind,color,available:true,level:3,long:true,full:id!==16,flat:true,name:'Private '+id})
+      }
+      localStorage.setItem('fit-myself.v1',JSON.stringify(x))
+    })
+    await p.reload()
+    await tap('#colourLab')
+    await tap('#passport')
+    await tap('[data-colourtab="1"]')
+    await tap('#ownColours')
+    assert.equal(await p.locator('[data-slotcolour="0"] option[value="Wine"]').count(),0)
+    if(!await p.isChecked('#oneGarment'))await tap('#oneGarment')
+    await p.selectOption('[data-slotcolour="0"]','Olive')
+    assert.equal(await p.locator('#applyColours').count(),0)
+    await p.selectOption('[data-slotcolour="0"]','Blue')
+    await p.selectOption('[data-slotcolour="2"]','Brown')
+    await tap('#applyColours')
+    assert.equal((await state()).days[0].lock,'15/14')
+    await tap('#addDay')
+    await tap('#colourLab')
+    await tap('[data-colourtab="1"]')
+    await tap('#oneGarment')
+    await p.selectOption('[data-slotcolour="0"]','Blue')
+    await p.selectOption('[data-slotcolour="2"]','Brown')
+    assert.equal(await p.locator('#applyColours').count(),0)
+    await tap('#close')
+    await tap('[data-day="0"]')
+    await tap('#colourLab')
+    await tap('[data-colourtab="1"]')
+    await tap('#ownColours')
+    assert.equal(await p.locator('#applyColours').count(),0)
+    await tap('#close')
+    await p.setViewportSize({width:320,height:720})
+    for(const lang of ['ur','ar','hi','en']){
+      await tap('#settings summary')
+      await p.selectOption('#language',lang)
+      await p.keyboard.press('Escape')
+      await tap('#colourLab')
+      for(const s of ['#passport','[data-colourtab="1"]','[data-colourtab="2"]']){
+        await tap(s)
+        assert.equal(await p.locator('#modal').evaluate(el=>el.scrollWidth-el.clientWidth),0)
+      }
+      await tap('#close')
+    }
+    await tap('#colourLab')
+    await tap('#clearColours')
+    assert.equal((await state()).colourVotes,undefined)
+    assert.deepEqual(errors,[])
+    console.log('Edge quiz, PNG, simulator, profile restrictions, reservations, locks, four languages and reset passed')
+  }finally{await browser.close()}
+}
+test().catch(e=>{console.error(e);process.exitCode=1})

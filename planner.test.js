@@ -79,3 +79,26 @@ assert.equal(shoesFor('Work'),21)
 assert.equal(shoesFor('Dinner'),22)
 assert.equal(solve(occasionCloset,[{event:'Dinner',level:2,flat:true}]).looks[0].at(-1).id,21)
 console.log('Cutout, local learning and occasion checks passed')
+const work={event:'Work',level:2}
+const rainy=solve.coachRequest('A rainy dinner with flat shoes',work).next
+assert.deepEqual(rainy,{event:'Dinner',level:2,weather:'Rain',flat:true})
+assert.equal(solve.coachRequest('another look',rainy).next.weather,'Rain')
+assert.equal(solve.coachRequest('what do I pack?',rainy).prep,true)
+assert.equal(solve.coachRequest('xyz',rainy).known,false)
+const pieces=closet.map(x=>({...x}))
+pieces[0].fabric='Wool'
+pieces[1].fabric='Linen'
+const suggest=(weather,ratings=[],profile={},extra={})=>solve(pieces,[{...work,weather,...extra}],0,0,'',profile,ratings).looks[0]
+assert.equal(suggest('Hot')[0].id,11)
+assert.equal(suggest('Cold')[0].id,10)
+assert.equal(suggest('Hot',[],{avoid:['Wine']})[0].id,10)
+assert.equal(suggest('Rain').at(-1).flat,true)
+const firstLook=suggest('')
+const feedback=[{event:'Work',key:solve.ratingKey(firstLook,work),parts:firstLook,vote:-1}]
+assert.notEqual(solve.ratingKey(suggest('',feedback),work),feedback[0].key)
+assert.deepEqual(suggest('Hot',feedback,{}, {lock:firstLook.map(x=>x.id).join('/')}),firstLook)
+assert.equal(solve.feedbackScore(firstLook,rainy,feedback),0)
+assert.equal(suggest('Hot',feedback,{flat:true}).at(-1).flat,true)
+console.log('Fit Raho weather, conversation and rating checks passed')
+assert.equal(solve.coachRequest('office at 90°F',work).next.weather,'Hot')
+assert.equal(solve.coachRequest('wedding at 6 C',work).next.weather,'Cold')

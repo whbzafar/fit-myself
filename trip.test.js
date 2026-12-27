@@ -1,0 +1,28 @@
+const assert=require('node:assert/strict')
+const {packingList,dateShift,calendarFile,guestGuide}=require('./trip')
+const shirt={id:0},trousers={id:9},shoe={id:5}
+const packed=packingList([[shirt,trousers,shoe],[{id:1},{...trousers},shoe]])
+assert.equal(packed.length,4)
+assert.deepEqual(packed.find(e=>e.piece.id===9).used,[1,2])
+assert.deepEqual(packingList([]),[])
+assert.equal(dateShift('2028-03-01',-1),'2028-02-29')
+assert.equal(dateShift('2027-01-01',-2),'2026-12-30')
+const cal=calendarFile('2028-02-29',[{offset:1,event:'Personal',label:'Wash; clean, press\nBEGIN:VEVENT'+'é'.repeat(64)}],'20270101T000000Z')
+assert.ok(cal.includes('DTSTART;VALUE=DATE:20280301'))
+assert.equal(cal.split('\r\n').filter(x=>x==='BEGIN:VEVENT').length,1)
+assert.ok(cal.split('\r\n').every(x=>Buffer.byteLength(x)<=75))
+const plan=[{event:'Wedding',level:3,weather:'Rain',lock:'private',photos:['secret'],ratings:['secret'],name:'private',tasks:['secret']}]
+const card=guestGuide(plan,'<script>alert(1)</script>','Bring a hat')
+assert.ok(!/private|secret|<script>/.test(card))
+assert.match(card,/umbrella/)
+assert.match(guestGuide(plan,'','','2027-02-01'),/2027-02-01/)
+console.log('Packing, calendar and guest privacy checks passed')
+const solve=require('./planner')
+const piece=(id,kind,flags={})=>({id,kind,available:true,level:2,name:'Piece '+id,...flags})
+const items=[piece(10,'Top'),piece(11,'Top'),piece(12,'Bottom'),piece(13,'Shoes',{flat:true}),piece(14,'Shoes',{flat:true}),piece(15,'Shoes'),piece(16,'Top',{color:'Wine'})]
+const looks=[[items[0],items[2],items[3]],[items[1],items[2],items[3]]]
+assert.deepEqual(solve.replacements(items,looks,0,2,{level:2,flat:true}).map(x=>x.id),[14])
+assert.deepEqual(solve.replacements(items,looks,0,0,{level:2},{avoid:['Wine']}),[])
+assert.deepEqual(solve.replacements(items,looks,0,0,{level:2,lock:'10/12/13'}),[])
+assert.equal(solve(items,[{level:2,preferred:'10/12/15',flat:true}]).looks[0].at(-1).flat,true)
+console.log('Swap eligibility, reservations and locked plans passed')

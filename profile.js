@@ -10,16 +10,16 @@ function profileBar(p){
     <span class="dots">${dots}</span><span aria-hidden="true">→</span></button>`
 }
 function dayFilter(key,label,day){
-  const required=data.profile?.[key] || (key==='long' && data.profile?.modest)
-  return `<label><input type="checkbox" id="${key}" ${required||day[key]?'checked':''} ${required?'disabled':''}>${label}${required?' · Profile':''}</label>`
+  const required=data.profile?.[key] || (key==='long' && (data.profile?.modest||day.modest))
+  return `<label><input type="checkbox" id="${key}" ${required||day[key]?'checked':''} ${required?'disabled':''}>${label}${required&&!day.modest?' · Profile':''}</label>`
 }
 function styleNotes(look,day,p){
   const reasons=preference(look,p||{}).reasons
   if(day.flat&&!reasons.includes('Flat shoes'))reasons.push('Flat shoes')
   if(day.long&&!p?.modest&&!reasons.includes('Long sleeves'))reasons.push('Long sleeves')
   const colours=[...new Set(look.map(x=>x.color))]
-  return '<div class="notes"><div class="line"><b>'+esc(day.event)+' styling</b><span class="dots" aria-hidden="true">'+colours.map(swatch).join('')+'</span></div>'+
-    '<p>'+esc(occasionStyle(look,day.event).advice)+'</p>'+
+  return '<div class="notes"><div class="line"><b>'+(day.special?esc(day.special):esc(day.event)+' styling')+'</b><span class="dots" aria-hidden="true">'+colours.map(swatch).join('')+'</span></div>'+
+    (day.special?'':'<p>'+esc(occasionStyle(look,day.event).advice)+'</p>')+occasions.guidance(day,look,p).map(t=>'<p>'+esc(t)+'</p>').join('')+
     '<details><summary>Why this look?</summary><p>'+esc(levels[day.level])+' or dressier · '+colours.map(esc).join(' + ')+'</p>'+
     (reasons.length?'<p>Matches your choices · '+reasons.map(esc).join(' · ')+'</p>':'')+
     (look.some(x=>x.id<9)?'<p>Includes sample pieces. Hide samples in Wardrobe to use only your clothes.</p>':'<p>Every piece comes from your wardrobe.</p>')+
@@ -58,7 +58,7 @@ function startProfile(){
         <h4>Typical routine</h4>${chips('life',['Student','Professional','Traveller','Active'])}
         <h4>Style goal</h4>${chips('goal',['Look polished','Explore colour','Keep it simple'])}
         <h4>Shopping preference</h4>${chips('budget',['Spend nothing','Open to shopping'])}
-        <p class="sub">Both settings use only available pieces today. Shopping preferences are saved for later.</p>
+        <p class="sub">Spend nothing advises against paid purchases in Smart shopping.</p>
         <div class="recap"><b>Profile summary</b><br>${[draft.style,draft.traditional&&'Prefer traditional',draft.fit,draft.fabric,draft.life,draft.goal,draft.budget,draft.flat&&'Flat shoes',draft.long&&'Long sleeves',draft.modest&&'Modest coverage',draft.love.length&&'Prefer '+draft.love.join(', '),draft.avoid.length&&'Avoid '+draft.avoid.join(', ')].filter(Boolean).map(esc).join(' · ')||'No preferences'}</div>`
     }
   }
@@ -101,6 +101,7 @@ function startProfile(){
     }
   }
   function finish(p){
+    days.forEach(day=>delete day.preferred)
     if(p)data.profile=p
     else delete data.profile
     data.focus=data.index
