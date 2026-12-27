@@ -1,4 +1,49 @@
 *{box-sizing:border-box}
+[hidden]{display:none!important}
+#profile,#personalise{background:#f6eeeb;color:#702537}
+#personalise{width:100%;padding:12px 16px;text-align:left;justify-content:flex-start;gap:13px}
+#personalise:hover,#profile:hover{background:#eee0dc}
+#personalise .dots{margin-left:auto;max-width:32%;flex-wrap:wrap}
+.spark{font:32px Georgia}
+.sub{display:block;color:#71635f;font:400 13px/1.45 "Segoe UI",sans-serif}
+.dots{display:flex;padding-left:6px}
+.dot{display:inline-block;width:17px;height:17px;border-radius:50%;box-shadow:inset 0 0 0 1px #39202220}
+.dots .dot{width:24px;height:24px;border:2px solid white;margin-left:-6px}
+.rationale{margin-top:14px;color:#604e44;font-size:14px}
+.rationale b{color:#702537;margin-right:6px}
+#wizard .steps{display:flex;gap:5px;margin:8px 0 22px}
+#wizard .steps button{border-bottom:3px solid var(--edge);border-radius:0;flex:1;padding:9px 0;font-size:13px}
+#wizard .steps [aria-current]{border-color:var(--wine);color:var(--wine)}
+#wizard h3{font:normal 27px Georgia;letter-spacing:-.7px;margin:12px 0 4px}
+#wizard h4{margin:19px 0 9px}
+#wizard p{margin:6px 0 16px;font-size:14px}
+#wizard button[data-prop]{background:white;border:1px solid var(--edge);position:relative}
+#wizard button[data-prop]:hover{border-color:var(--wine)}
+#wizard button[aria-pressed=true]{border-color:var(--wine);color:var(--wine);background:var(--rose);box-shadow:inset 0 0 0 1px var(--wine)}
+#wizard button[aria-pressed=true]:after{content:"✓";font-size:13px}
+#wizard .styles button{display:grid;justify-content:start;justify-items:start;text-align:left;gap:3px;padding:13px}
+#wizard .styles b{font:normal 21px Georgia}
+#wizard .styles button:after{position:absolute;right:12px;top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips button{font-size:14px;min-height:42px;padding:8px 12px;border-radius:24px}
+.rule{padding:11px 0;gap:12px;border-top:1px solid var(--edge)}
+.styles+.rule{margin-top:13px}
+.recap{padding:14px;background:var(--rose);border-radius:12px;font-size:14px}
+.controls{margin-top:12px}
+.controls .outline{white-space:nowrap}
+#traits label{padding:4px}
+@media(max-width:760px){
+  #profile span,nav #saved svg,nav #closet svg{display:none}
+  nav #profile svg{display:block}
+  #personalise{padding:10px;gap:8px}
+  #personalise .dots .dot{width:18px;height:18px}
+  #wizard .styles button{padding:9px}
+  #wizard .styles b{font-size:18px}
+  #wizard .controls button{font-size:13px;padding:9px}
+  #wizard .sub{font-size:12px}
+  #wizard .steps button{font-size:12px}
+}
+@media(max-width:370px){nav #saved,nav #closet{font-size:12px;padding:4px}nav .brand{font-size:20px}}
 :root{--wine:#702537;--edge:#e4ded7;--grey:#706963;--paper:#fffdfa;--rose:#f7eeec}
 body{margin:0;background:var(--paper);color:#292220;font:15px/1.52 "Segoe UI",Arial,sans-serif}
 button,input,select{font:inherit;color:inherit}

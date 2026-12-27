@@ -1,10 +1,44 @@
 // Each top or one-piece is worn once. Separates and shoes can be reused.
-function planLooks(items, days, offset = 0, focus = 0, previous = '') {
-  const usable = items.filter(x => x.available)
+const sampleTags = [
+  ['Classic','Regular','Cotton'],['Classic','Tailored','Cotton'],['Casual','Relaxed','Cotton'],
+  ['Minimal','Relaxed','Linen'],['Classic','Tailored','Wool'],['Streetwear','Regular','Denim'],
+  ['Classic'],['Formal'],['Streetwear']
+]
+function garment(x) {
+  if(!Number.isInteger(x.id) || !sampleTags[x.id]) return x
+  const [style,fit,fabric]=sampleTags[x.id]
+  return {...x,style,fit,fabric,full:x.kind==='Bottom'}
+}
+function preference(look,p) {
+  let bonus=0
+  const reasons=new Set()
+  const add=(weight,label)=>{bonus+=weight; reasons.add(label)}
+  for(const x of look){
+    if(p.love?.includes(x.color)) add(4,x.color+' favourite')
+    if(p.style && p.style===x.style) add(2,x.style+' style')
+    if(p.traditional && x.style==='Traditional') add(3,'Traditional piece')
+    if(p.fit && x.fit===p.fit) add(1.5,x.fit+' fit')
+    if(p.fabric && x.fabric===p.fabric) add(1.5,x.fabric)
+    if(p.life==='Student' && x.level===1) add(.55,'Casual for campus')
+    if(p.life==='Professional' && x.level===2) add(.55,'Smart for work')
+    if(p.life==='Traveller' && (x.fit==='Relaxed'||x.flat)) add(.55,'Travel comfort')
+    if(p.life==='Active' && (x.style==='Streetwear'||x.fit==='Relaxed')) add(.55,'Easy movement')
+    if(p.goal==='Look polished' && x.level===3) add(.85,'Dressier finish')
+    if(p.goal==='Explore colour' && ['Rose','Olive','Wine','Sky','Blue'].includes(x.color)) add(.85,'Colour accent')
+  }
+  if(p.goal==='Keep it simple' && new Set(look.map(x=>x.color)).size<=2) add(1,'Simple palette')
+  if(p.modest) reasons.add('Long sleeves & full length')
+  else if(p.long) reasons.add('Long sleeves')
+  if(p.flat) reasons.add('Flat shoes')
+  return {bonus,reasons:[...reasons]}
+}
+function planLooks(items, days, offset = 0, focus = 0, previous = '', profile = {}) {
+  const usable = items.filter(x => x.available && !profile.avoid?.includes(x.color)).map(garment)
   const options = days.map(day => {
     const eligible = usable.filter(x => x.level >= day.level &&
-      (!day.flat || x.kind !== 'Shoes' || x.flat) &&
-      (!day.long || !['Top','One-piece'].includes(x.kind) || x.long))
+      (!(day.flat || profile.flat) || x.kind !== 'Shoes' || x.flat) &&
+      (!(day.long || profile.long || profile.modest) || !['Top','One-piece'].includes(x.kind) || x.long) &&
+      (!profile.modest || !['Bottom','One-piece'].includes(x.kind) || x.full))
     const looks = []
     for (const top of eligible.filter(x => ['Top','One-piece'].includes(x.kind))) {
       const bottoms = top.kind === 'Top' ? eligible.filter(x => x.kind === 'Bottom') : [null]
@@ -13,7 +47,7 @@ function planLooks(items, days, offset = 0, focus = 0, previous = '') {
         if (day.lock && day.lock !== look.map(x => x.id).join('/')) continue
         const colours = new Set(look.filter(x => !['Ink','Ivory','Sand','Black','Brown'].includes(x.color)).map(x => x.color))
         const excess = look.reduce((s,x) => s + x.level - day.level,0)
-        looks.push({look,score: excess/ look.length + Math.max(0,colours.size-1)*1.5})
+        looks.push({look,score: excess/ look.length + Math.max(0,colours.size-1)*1.5 - preference(look,profile).bonus})
       }
     }
     return looks.sort((a,b) => a.score-b.score)

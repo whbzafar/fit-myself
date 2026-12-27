@@ -45,7 +45,7 @@ function pic(x){
 function render(){
   persist()
   const d=current()
-  result=planLooks(items,days,0,data.focus<days.length?data.focus:0,data.previous)
+  result=planLooks(items,days,0,data.focus<days.length?data.focus:0,data.previous,data.profile)
   const look=result.looks[data.index]
   $('closet').innerHTML=icon('closet')+'Wardrobe'
   $('saved').innerHTML=icon('saved')+'Saved'+(saved.length?' ('+saved.length+')':'')
@@ -53,18 +53,18 @@ function render(){
     <span class="label">Outfit planner</span>
     <h1>What to <em>wear?</em></h1>
     <p>Plan up to three days with pieces you already own.</p>
+    ${profileBar(data.profile)}
     <div id="days">${days.map((day,i)=>`<button data-day="${i}" aria-pressed="${data.index===i}">Day ${i+1}${day.lock?icon('lock'):''}</button>`).join('')}
     ${days.length<3?'<button id="addDay" class="text">'+icon('plus')+'Add day</button>':''}</div>
     <div class="line"><h3>Occasion</h3>${days.length>1?'<button class="text" id="remove">Remove day</button>':''}</div>
     <div class="grid">${Object.keys(events).map(e=>`<button data-event="${e}" class="choice" aria-pressed="${d.event===e}">${icon(e)}${e}</button>`).join('')}</div>
-    <div class="checks"><label><input type="checkbox" id="long" ${d.long?'checked':''}>Long sleeves</label>
-    <label><input type="checkbox" id="flat" ${d.flat?'checked':''}>Flat shoes</label></div>
+    <div class="checks">${dayFilter('long','Long sleeves',d)}${dayFilter('flat','Flat shoes',d)}</div>
     <div class="line"><span>${items.some(x=>x.id<9&&x.available)?'Sample wardrobe':'My wardrobe'} · ${items.filter(x=>x.available).length} pieces</span><button class="text" id="edit">${icon('edit')} Edit pieces</button></div>
     <button class="primary" id="mix">${look?d.lock?icon('lock')+'Unlock to change':icon('mix')+'Try another look':'Review wardrobe'}</button>`
   let preview=$('preview')
   if(!look){
     const problem=result.conflict>=0?'Day '+(result.conflict+1)+' needs an available top and bottom or one-piece, plus shoes that meet its dress level and filters.':'Each day needs a different top or one-piece. Add a suitable piece or unlock a day.'
-    preview.innerHTML=`<div class="empty"><small>Plan needs attention</small><h2>No complete match</h2><p>${problem} Bottoms and shoes can repeat.</p><button class="outline" id="unlock">Clear filters & unlock all days</button></div>`
+    preview.innerHTML=`<div class="empty"><small>Plan needs attention</small><h2>No complete match</h2><p>${problem} Bottoms and shoes can repeat.</p>${data.profile?'<p>Your profile rules still apply, including to locked looks.</p><button class="primary" id="review">Review style profile</button>':''}<button class="outline" id="unlock">Clear day filters & unlock all days</button></div>`
     return
   }
   let title={Everyday:'Off duty',Dinner:'After hours',Wedding:'The celebration',Work:'Office hours'}[d.event]
@@ -73,7 +73,7 @@ function render(){
     <button id="save" class="round" aria-pressed="${savedHere}" aria-label="${savedHere?'Unsave':'Save'} look">${icon('saved')}</button></div>
     <div class="stage">${look.map(pic).join('')}</div>
     <div class="caption"><div class="line"><h2>${title}</h2><button class="outline" aria-pressed="${!!d.lock}" id="pin">${icon('lock')}${d.lock?'Unlock':'Lock look'}</button></div>
-    <p>${look.map(x=>esc(x.name)).join(' · ')}</p></div>`
+    <p>${look.map(x=>esc(x.name)).join(' · ')}</p>${matchSummary(look,data.profile)}</div>`
 }
 function modal(title,html){
   $('inside').innerHTML='<div class="line"><h2 id="heading">'+title+'</h2><button aria-label="Close" class="round" id="close">'+icon('close')+'</button></div>'+html
@@ -94,12 +94,17 @@ function piece(x={name:'',kind:'Top',color:'Ink',level:2,flat:true,long:false}){
     <label>Category<select id="kind" name="kind">${list(['Top','Bottom','Shoes','One-piece'],x.kind)}</select></label>
     <div class="grid"><label>Colour<select name="color">${list(Object.keys(palette),x.color)}</select></label>
     <label>Dress level<select name="level">${list(levels.slice(1),levels[x.level])}</select></label></div>
+    <label>Style<select name="style">${list(['Unspecified',...styles],x.style)}</select></label>
+    <div id="materials" class="grid"><label>Fit<select name="fit">${list(['Unspecified',...fits],x.fit)}</select></label>
+    <label>Fabric<select name="fabric">${list(['Unspecified',...fabrics],x.fabric)}</select></label></div>
     <div id="traits"></div><p>Dressier pieces can also appear in casual looks.</p>
     <button class="primary">Save piece</button></form>
     ${x.id?'<button id="delete" class="text">Remove piece</button>':''}<button id="back" class="text">Back to wardrobe</button>`)
   const traits=()=>{
     const k=$('kind').value
+    $('materials').hidden=k==='Shoes'
     $('traits').innerHTML=k==='Bottom'?'':'<label><input type="checkbox" name="trait" '+((k==='Shoes'?x.flat:x.long)?'checked':'')+'>'+(k==='Shoes'?'Flat shoes':'Long sleeves')+'</label>'
+    if(['Bottom','One-piece'].includes(k))$('traits').insertAdjacentHTML('beforeend','<label><input type="checkbox" name="full" '+(x.full?'checked':'')+'>Full length</label>')
   }
   $('kind').onchange=traits
   traits()
@@ -109,6 +114,7 @@ function piece(x={name:'',kind:'Top',color:'Ink',level:2,flat:true,long:false}){
     if(!name){e.target.elements.title.value='';e.target.reportValidity();return}
     if(!x.id){x.id=Date.now();items.push(x)}
     invalidate(x.id)
+    Object.assign(x,{style:f.get('style'),fit:kind==='Shoes'?'':f.get('fit'),fabric:kind==='Shoes'?'':f.get('fabric'),full:f.has('full')})
     Object.assign(x,{name,kind,available:true,color:f.get('color'),level:levels.indexOf(f.get('level')),flat:kind==='Shoes'&&f.has('trait'),long:kind!=='Shoes'&&f.has('trait')})
     render();wardrobe()
   }
@@ -135,6 +141,7 @@ document.addEventListener('click',e=>{
   else if(a.edit)return piece(items.find(x=>x.id===Number(a.edit)))
   else if(a.unsave!==undefined){saved.splice(Number(a.unsave),1);render();return savedLooks()}
   else switch(btn.id){
+    case 'profile':case 'personalise':case 'review':return startProfile()
     case 'addDay': days.push({...newDay(),event:'Everyday',level:1});data.index=days.length-1;data.previous='';data.focus=0;break
     case 'remove':days.splice(data.index,1);data.index=Math.min(data.index,days.length-1);break
     case 'edit':case 'closet':case 'back':return wardrobe()
@@ -158,7 +165,7 @@ document.addEventListener('click',e=>{
     case 'mix':{
       if(!look)return wardrobe()
       if(d.lock){d.lock='';break}
-      const alternative=planLooks(items,days,0,data.index,ids(look)).looks[data.index]
+      const alternative=planLooks(items,days,0,data.index,ids(look),data.profile).looks[data.index]
       if(ids(alternative)===ids(look))note('Only one match for these settings')
       else {data.focus=data.index;data.previous=ids(look)}
       break
