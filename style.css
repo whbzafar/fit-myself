@@ -780,3 +780,24 @@ html{scroll-padding-bottom:calc(82px + env(safe-area-inset-bottom))}
 #skyDetail ul{font-size:14px;padding-inline-start:22px;line-height:1.5}
 #skyRoom a{text-decoration:underline}
 @media(max-width:390px){#modal:has(#skyRoom){padding:14px}.skyPanel{padding:10px}.skyPanel b{font-size:29px}.skyStats strong{font-size:14px}}
+
+#brief{grid-column:1/-1;display:flex;gap:12px;align-items:center;padding:12px 20px;border-radius:18px;background:linear-gradient(110deg,var(--rose),var(--soft));color:var(--wine);font-size:14px;border:1px solid var(--edge)}
+#brief svg{width:29px;height:29px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round}
+#brief span:last-of-type{margin-inline-start:auto}
+#briefBody section{padding:16px 0;border-bottom:1px solid var(--edge);overflow-wrap:anywhere;line-height:1.5}
+#briefBody .briefHero{text-align:center;background:var(--rose);border-radius:20px;padding:18px 12px;margin-top:14px}
+#briefBody h3{margin:4px 0;color:var(--wine)}
+#briefBody small{margin-inline-start:auto}
+#briefBody .briefNext{display:block;text-align:start;width:100%;margin-top:8px;padding:12px;background:var(--soft);border-radius:12px;color:var(--ink)}
+#briefBody .briefNext:hover{background:var(--rose)}
+.briefPics{display:flex;justify-content:center;gap:8px;margin:12px 0}
+.briefPics .pic{position:static;width:min(28%,78px);height:auto;object-fit:contain;border-radius:12px}
+#briefBody ul{padding-inline-start:20px;font-size:14px}
+@media(max-width:480px){#brief{padding:10px;gap:6px;font-size:13px;flex-wrap:wrap}#brief svg{width:22px}}
+
+.briefPics .pic.Bottom:not(.custom):not(.shot){background-size:300% 237%;background-position-y:57.7%!important}
+.briefPics .pic.Shoes:not(.custom):not(.shot){clip-path:inset(26% 0 0);transform:translateY(-10%)}
+.briefActions{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;margin-top:12px}
+#briefBody .briefHero button{display:inline-flex;justify-content:center;align-items:center;width:auto;padding:8px;font-size:13px;margin:0}
+#briefBody .briefHero h3{font:28px Georgia,serif}
+#briefBody .briefHero small{letter-spacing:1px}

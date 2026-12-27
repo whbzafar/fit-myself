@@ -48,6 +48,7 @@ const dashboardPrefs=(()=>{
 })()
 
 function drawIntro(day){
+  updateBrief()
   const planned=dateShift(data.start||careDate(),data.index)
   const date=new Intl.DateTimeFormat(document.documentElement.lang,{weekday:'long',month:'long',day:'numeric',year:data.start?'numeric':undefined,timeZone:'UTC'}).format(new Date(planned+'T12:00:00Z'))
   const owned=items.filter(x=>x.id>=9).length

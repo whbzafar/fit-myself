@@ -164,3 +164,11 @@ The assistant opens on the morning forecast and offers preparation tips for tomo
 [Open-Meteo forecasts](https://open-meteo.com/en/docs) and [city search](https://open-meteo.com/en/docs/geocoding-api) are requested only after an explicit action. The provider receives the search term or coordinates rounded to 0.1 degrees and ordinary network metadata. No wardrobe or profile is transmitted. Location is not written to app storage. Weather data by Open-Meteo, city data via GeoNames, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The free endpoint is for non-commercial use subject to [usage limits](https://open-meteo.com/en/terms). Before commercial use, arrange an appropriate plan and keep any API secret off the client.
 
 Run node build.cjs then node forecast.test.cjs with Edge and playwright-core. Add --live for a real city lookup or set FIT_TEST_URL to check a deployment.
+
+## Milestone 25 | Daily briefing
+
+Open Daily briefing above the planner. The calendar uses the device date, even while browsing another day. Undated plans start today. Tap a look to jump to that day. Routine checkboxes share the existing habit history. Prepare shows unfinished tasks due today and future outfits in the plan. The 30-day wardrobe count uses distinct personal pieces in wear logs and excludes samples.
+
+After an optional weather lookup, the briefing can show the last viewed forecast period for today's date for up to an hour when opened. It may be for a different city. Reloading clears it. No background requests or push reminders.
+
+Run node build.cjs then node briefing.test.cjs with Edge and playwright-core. Set FIT_TEST_URL for a hosted check.

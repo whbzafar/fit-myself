@@ -1,4 +1,5 @@
-// No location history. Coordinates and forecast stay in this open dialog only.
+// Keep only the last displayed summary in memory for the briefing.
+let briefWeather
 const forecastHours=['temperature_2m','apparent_temperature','relative_humidity_2m','precipitation_probability','wind_speed_10m']
 const forecastPeriods=[['Morning',6,12],['Afternoon',12,18],['Evening',18,24]]
 function forecastSummary(hourly,date,period){
@@ -88,6 +89,7 @@ function openForecast(){
       if(active(id))load(tr('Nearby'),coords.latitude,coords.longitude)
     },denied,{enableHighAccuracy:false,timeout:10000,maximumAge:300000})
   }
+  let fetchedAt
   async function load(label,lat,lon){
     const id=begin()
     const args={latitude:lat.toFixed(1),longitude:lon.toFixed(1),hourly:forecastHours.join(','),timezone:'auto',forecast_days:2,wind_speed_unit:'kmh'}
@@ -98,6 +100,8 @@ function openForecast(){
       return
     }
     place={label,lat:+args.latitude,lon:+args.longitude}
+    briefWeather=null
+    fetchedAt=Date.now()
     forecast=response
     status.textContent=''
     offset=0
@@ -117,6 +121,7 @@ function openForecast(){
     const detail=$('skyDetail')
     if(!f){detail.textContent='Weather unavailable. Try again or choose conditions manually.';return}
     const format=t=>(fahrenheit?Math.round(32+t*1.8):t)+'°'+(fahrenheit?'F':'C')
+    briefWeather={date,time:fetchedAt,period:forecastPeriods[period][0],temp:format(f.air),weather:f.weather}
     const tips=[weatherTips[f.temp]]
     if(f.weather==='Rain')tips.push('Pack an umbrella and check the grip of your shoes.')
     if(f.humidity>=75&&f.feels>=20)tips.push('Choose loose cotton or linen for humid air.')

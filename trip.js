@@ -109,6 +109,7 @@ function calendarFile(start,tasks,stamp){
   }
   return [...lines,'END:VCALENDAR',''].join('\r\n')
 }
+function prepKey(t){return JSON.stringify([data.start||'',t.offset,t.day,t.event,t.label])}
 function showPrep(body){
   data.tasks ||= []
   data.finished ||= []
@@ -120,7 +121,7 @@ function showPrep(body){
     <span class="sub">Import the .ics file into your calendar. It includes unfinished tasks, including any personal tasks you add.</span>`
   function paint(){
     const tasks=[...prepTasks(days),...data.tasks.filter(t=>t.offset<days.length)].sort((a,b)=>a.offset-b.offset)
-    const key=t=>JSON.stringify([data.start||'',t.offset,t.day,t.event,t.label])
+    const key=prepKey
     const pending=()=>tasks.filter(t=>!data.finished.includes(key(t)))
     const refresh=()=>{
       $('ical').disabled=!data.start||!pending().length

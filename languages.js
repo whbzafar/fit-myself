@@ -1,5 +1,13 @@
 // Keys are UI strings. Stored categories, preferences and IDs never change language.
-const translations = `Weather & outfits|موسم اور لباس|मौसम और पहनावा|الطقس والأزياء
+const translations = `Daily briefing|روزانہ کی جھلک|दिन की झलक|ملخص اليوم
+Good morning|صبح بخیر|सुप्रभात|صباح الخير
+Good afternoon|دوپہر بخیر|नमस्कार|طاب يومك
+Good evening|شام بخیر|शुभ संध्या|مساء الخير
+No outfit planned for today|آج کا لباس طے نہیں ہوا|आज के लिए पहनावा तय नहीं है|لم يتم تحديد زي اليوم
+Review your plan|اپنا منصوبہ دیکھیں|अपनी योजना देखें|راجع خطتك
+Last forecast|آخری پیش گوئی|पिछला पूर्वानुमान|آخر توقعات الطقس
+Pieces worn in 30 days|۳۰ دن میں پہنے گئے کپڑے|३० दिनों में पहने गए कपड़े|القطع التي ارتديتها خلال ٣٠ يومًا
+Weather & outfits|موسم اور لباس|मौसम और पहनावा|الطقس والأزياء
 City|شہر|शहर|المدينة
 Search|تلاش|खोजें|بحث
 Afternoon|دوپہر|दोपहर|بعد الظهر

@@ -73,6 +73,7 @@ function openCare(tab='today',selected=careDate()){
   for(const b of $('inside').querySelectorAll('[data-caretab]'))b.onclick=()=>openCare(b.dataset.caretab)
   function save(){
     persist()
+    updateBrief()
     $('care').outerHTML=careButton()
     if($('privacy').textContent.includes('temporary'))$('careStatus').textContent='Storage unavailable. Changes are temporary.'
   }
@@ -205,6 +206,7 @@ function refreshCareDate(){
   if($('care')?.dataset.today===now)return
   if($('care'))$('care').outerHTML=careButton()
   drawIntro(current())
+  if($('modal').open&&$('briefBody'))openBrief()
   if($('dailyPick'))$('dailyPick').outerHTML=dailyPick(current(),result.looks[data.index])
   if($('wear'))$('wear').parentElement.outerHTML=dnaActions(result.looks[data.index])
   if($('modal').open&&$('journeyBody')&&!$('reflection'))openJourney()
