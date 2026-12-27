@@ -1,5 +1,15 @@
 // Keys are UI strings. Stored categories, preferences and IDs never change language.
-const translations = `Scan wardrobe|الماری اسکین کریں|अलमारी स्कैन करें|مسح الخزانة
+const translations = `Swap or add a piece|کپڑا بدلیں یا شامل کریں|कपड़ा बदलें या जोड़ें|بدّل قطعة أو أضفها
+Virtual fitting room|ورچوئل فٹنگ روم|वर्चुअल फ़िटिंग रूम|غرفة القياس الافتراضية
+Flat lay|کپڑوں کی ترتیب|सपाट दृश्य|عرض مسطح
+Compare colours and shapes. Illustrations cannot predict size or fit. Grey fills missing pieces.|رنگوں اور شکلوں کا موازنہ کریں۔ خاکہ سائز یا فٹنگ نہیں بتاتا۔ غائب حصے سرمئی ہیں۔|रंग और आकार की तुलना करें। चित्र से माप या फ़िट का पता नहीं चलता। खाली हिस्से धूसर हैं।|قارن الألوان والأشكال. لا تحدد الرسوم المقاس أو الملاءمة. القطع الناقصة بالرمادي.
+Frame|جسامت|शरीर की बनावट|البنية
+Narrow|پتلا|संकरा|ضيقة
+Broad|چوڑا|चौड़ा|عريضة
+Mannequin tone|ماڈل کی رنگت|मॉडल की रंगत|لون المجسم
+Tuck top|قمیص اندر کریں|शर्ट अंदर करें|أدخل القميص
+Could not save card|کارڈ محفوظ نہیں ہوا|कार्ड सहेजा नहीं जा सका|تعذر حفظ البطاقة
+Scan wardrobe|الماری اسکین کریں|अलमारी स्कैन करें|مسح الخزانة
 One piece per photo|ہر تصویر میں ایک چیز|हर फ़ोटो में एक कपड़ा|قطعة واحدة لكل صورة
 Choose photos|تصاویر چنیں|फ़ोटो चुनें|اختر الصور
 Take a photo|تصویر کھینچیں|फ़ोटो लें|التقط صورة

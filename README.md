@@ -136,3 +136,11 @@ Open Wardrobe > Scan wardrobe. Choose up to 12 JPEG, PNG or WebP photos (16 MB e
 Save each piece or skip it. Closing drops unreviewed photos and retains saved pieces. A matching processed image or a similar saved silhouette in the same category and colour raises a warning. These hints can miss duplicates or flag different pieces. Storage depends on browser quota. Keep a backup before clearing site data.
 
 Run node build.cjs then node digitize.test.cjs with playwright-core and Edge installed. The test uses synthetic fixtures and file input simulation. Physical camera behaviour depends on the device.
+
+## Milestone 22
+
+Open Style tools > Virtual fitting room or switch views inside Visual Style Studio. Pick A or B, swap pieces from the menu and copy one look to the other side for a direct comparison. Frame and tone apply to both figures. The tuck control applies to the active top and bottom. Pin an outfit to retain the illustration settings or export the selected card as a PNG. Native sharing depends on device support.
+
+This is a 2D illustration based on garment category, colour, sleeve and length tags. It uses generic shapes, with grey placeholders for missing garments. It does not reproduce fabric prints or estimate size, fit or drape. Use Flat lay to see available photos. Changing views and editing outfits leave the daily plan untouched.
+
+Run node build.cjs and node fitting.test.cjs with playwright-core and Edge installed. Add --preview to the test for a phone screenshot and example export.

@@ -7,7 +7,7 @@ const server=http.createServer((req,res)=>{
   const name=new URL(req.url,'http://localhost').pathname.slice('/fit-myself/'.length)||'index.html'
   if(!/^[\w.-]+$/.test(name)||!fs.existsSync(name)){res.writeHead(404);return res.end()}
   res.setHeader('Content-Type',types[name.split('.').pop()])
-  if(name==='sw.js'&&release)return res.end(fs.readFileSync(name,'utf8').replace("version='21.0'","version='21."+release+"'"))
+  if(name==='sw.js'&&release)return res.end(fs.readFileSync(name,'utf8').replace("version='22.0'","version='22."+release+"'"))
   if(name==='index.html'&&release)return res.end(fs.readFileSync(name,'utf8').replace('<html lang="en">','<html lang="en" data-release="'+release+'">'))
   res.end(fs.readFileSync(name))
 })

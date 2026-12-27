@@ -24,7 +24,8 @@ function studioRestore(layers,closet){
 }
 if(typeof module!=='undefined')module.exports={studioLayout,studioAdd,studioMove,studioRestore}
 
-function openStudio(){
+function openStudio(fitting=false){
+  let tone=1,frame=1
   const first=result.looks[data.index]||[]
   const available=items.filter(x=>x.available)
   const second=first.length?planWithDNA(items,days,0,data.index,ids(first),data.profile,data.ratings).looks[data.index]:[]
@@ -37,20 +38,27 @@ function openStudio(){
   const selectedLayer=()=>board().layers.find(t=>t.id===selected)
   const say=text=>{$('studioStatus').textContent=text}
   const tr=displayPrefs.translate
-  modal('Visual Style Studio',`<section id="studioRoom">
-    <p class="studioHint">Choose A or B. Tap or drag clothes onto a card. Move pieces with a pointer or arrow keys.</p>
+  modal(fitting?'Virtual fitting room':'Visual Style Studio',`<section id="studioRoom">
+    <div class="tripTabs" id="studioModes"><button id="flatView">Flat lay</button><button id="fitView">Virtual fitting room</button></div>
+    <p class="studioHint" id="flatHint">Choose A or B. Tap or drag clothes onto a card. Move pieces with a pointer or arrow keys.</p>
+    <div id="fitControls" hidden>
+      <p class="studioHint">Compare colours and shapes. Illustrations cannot predict size or fit. Grey fills missing pieces.</p>
+      <div class="fitOptions"><label>Frame<select id="fitFrame"><option>Narrow</option><option selected>Regular</option><option>Broad</option></select></label>
+      <div><span>Mannequin tone</span><div id="fitTones">${fitTones.map((c,i)=>'<button style="--tone:'+c+'" aria-label="Mannequin tone '+(i+1)+'"></button>').join('')}</div></div>
+      <label><input type="checkbox" id="fitTuck">Tuck top</label></div></div>
     <div class="studioGrid"><div>
       <div class="studioPair">${boards.map((b,i)=>`<section class="studioPanel">
         <button data-board="${i}">${i?'B':'A'} <span></span></button>
         <canvas id="art${i}" width="1080" height="1350" tabindex="0" aria-describedby="caption${i}"></canvas>
         <div id="caption${i}" class="sub"></div></section>`).join('')}</div>
+      <label id="fitQuick" hidden>Swap or add a piece<select id="fitSwap"><option value="">Choose</option></select></label>
       <div id="studioPalette" aria-live="polite"></div>
       <div id="studioLayers"></div>
       <div class="studioTools"><button id="dropLayer">Remove</button><button id="tidy">Reset layout</button><button id="copyBoard"></button></div>
       <div class="studioTools" id="papers">${studioPapers.map(([name,bg],i)=>'<button data-paper="'+i+'"><i class="dot" style="background:'+bg+'"></i>'+name+'</button>').join('')}</div>
       <div class="studioExport"><button id="pinBoard" class="outline">Pin to mood board</button>
       <button id="exportBoard" class="primary">Download PNG</button><button class="outline" id="shareBoard" hidden>Share card</button></div>
-      <span class="sub">Cards include visible photos and colours. Names and profile details stay private.</span>
+      <span id="flatPrivacy" class="sub">Cards include visible photos and colours. Names and profile details stay private.</span>
       <div id="studioStatus" role="status"></div>
     </div><aside><h3>Wardrobe</h3>
       <label>Category<select id="studioFilter"><option value="">All pieces</option>${studioOrder.map(k=>'<option value="'+k+'">'+k+'</option>').join('')}</select></label>
@@ -117,7 +125,7 @@ function openStudio(){
     versions.set(el,version)
     el.dataset.ready='false'
     const layers=b.layers,look=layers.map(item)
-    const photos=await Promise.all(look.map(artwork))
+    const photos=b.model?[]:await Promise.all(look.map(artwork))
     if(versions.get(el)!==version||!el.isConnected)return
     const ctx=el.getContext('2d')
     const [,paper,ink]=studioPapers[b.paper]
@@ -133,10 +141,11 @@ function openStudio(){
     ctx.fillText('Fit Raho',65,157)
     ctx.font='bold 24px Arial, sans-serif'
     ctx.textAlign='right'
-    ctx.fillText('S T Y L E   /   S T U D I O',1015,146)
+    ctx.fillText(b.model?'F I T T I N G   /   R O O M':'S T Y L E   /   S T U D I O',1015,146)
     ctx.textAlign='left'
     ctx.strokeRect(64,195,952,1)
-    layers.forEach((t,j)=>drawPiece(ctx,look[j],t.box,photos[j]))
+    if(b.model&&look.length)drawFitting(ctx,look,b.model,ink)
+    else layers.forEach((t,j)=>drawPiece(ctx,look[j],t.box,photos[j]))
     ctx.fillStyle=ink
     if(!look.length){
       ctx.textAlign='center'
@@ -173,7 +182,49 @@ function openStudio(){
     selected=id
     refresh()
   }
+  function switchView(value){
+    fitting=value
+    gesture=null
+    refresh()
+  }
+  for(const kind of studioOrder){
+    const group=document.createElement('optgroup')
+    group.label=tr(kind)
+    for(const x of available.filter(x=>x.kind===kind)){
+      const option=document.createElement('option')
+      option.value=String(x.id)
+      option.setAttribute('translate','no')
+      option.textContent=x.id<9?tr(x.name):x.name
+      group.append(option)
+    }
+    if(group.children.length)$('fitSwap').append(group)
+  }
+  $('fitSwap').onchange=e=>{
+    if(e.target.value!=='')add(+e.target.value,active)
+    e.target.selectedIndex=0
+  }
+  $('fitSwap').disabled=!available.length
+  $('fitView').onclick=()=>switchView(true)
+  $('flatView').onclick=()=>switchView(false)
+  $('fitFrame').onchange=e=>{frame=e.target.selectedIndex;refresh()}
+  Array.from($('fitTones').children).forEach((btn,i)=>btn.onclick=()=>{tone=i;refresh()})
+  $('fitTuck').onchange=e=>{board().tuck=e.target.checked;refresh()}
   function refresh(){
+    $('heading').textContent=fitting?'Virtual fitting room':'Visual Style Studio'
+    room.classList.toggle('fitting',fitting)
+    $('flatView').setAttribute('aria-pressed',!fitting)
+    $('fitView').setAttribute('aria-pressed',fitting)
+    $('fitControls').hidden=!fitting
+    $('fitQuick').hidden=!fitting
+    for(const id of ['flatHint','flatPrivacy','tidy'])$(id).hidden=fitting
+    $('fitFrame').selectedIndex=frame
+    Array.from($('fitTones').children).forEach((btn,i)=>btn.setAttribute('aria-pressed',tone===i))
+    $('fitTuck').disabled=!['Top','Bottom'].every(k=>board().layers.some(t=>t.kind===k))
+    $('fitTuck').checked=!$('fitTuck').disabled&&!!board().tuck
+    for(const b of boards){
+      if(fitting)b.model={frame,tone,tuck:!!b.tuck}
+      else delete b.model
+    }
     say('')
     boards.forEach((b,i)=>{
       const el=canvas(i),look=b.layers.map(item)
@@ -205,6 +256,8 @@ function openStudio(){
       paint(btn.firstChild,p)
       btn.onclick=()=>{
         boards[active]=structuredClone(p)
+        fitting=!!p.model
+        if(fitting){frame=p.model.frame;tone=p.model.tone;board().tuck=p.model.tuck}
         selected=board().layers[0]?.id
         refresh()
         canvas(active).focus()
@@ -239,6 +292,7 @@ function openStudio(){
     el.onpointerdown=e=>{
       if(!e.isPrimary||e.button!==0)return
       select(i)
+      if(fitting)return
       const [x,y]=point(e)
       const hit=board().layers.slice().reverse().find(({box:[cx,cy,size]})=>Math.abs(cx-x)<Math.min(275,size/2)&&Math.abs(cy-y)<size/2)
       if(!hit)return
@@ -255,6 +309,7 @@ function openStudio(){
     }
     el.onlostpointercapture=()=>{gesture=null}
     el.onkeydown=e=>{
+      if(fitting){if(e.key==='Enter')select(i);return}
       const step={ArrowUp:[0,-20],ArrowDown:[0,20],ArrowLeft:[-20,0],ArrowRight:[20,0]}[e.key]
       if(!step)return
       e.preventDefault()
@@ -276,15 +331,17 @@ function openStudio(){
   $('copyBoard').onclick=()=>{boards[1-active]=structuredClone(board());active=1-active;refresh()}
   $('pinBoard').onclick=()=>{
     if(pins.length>=12)return say('Board full. Remove a card first.')
-    pins.unshift(structuredClone(board()))
-    persist()
+    const pin=structuredClone(board())
+    delete pin.tuck
+    pins.unshift(pin)
+    if(!persist()){pins.shift();return say('Could not save card')}
     showPins()
     say('Pinned')
   }
   async function output(share){
     const el=canvas(active)
     if(el.dataset.ready!=='true')return say('Card loading. Try again.')
-    return exportCard(el,'Fit-Raho.png',share,say)
+    return exportCard(el,fitting?'Fit-Raho-look.png':'Fit-Raho.png',share,say)
   }
   $('exportBoard').onclick=()=>output(false)
   $('shareBoard').hidden=!(navigator.share&&navigator.canShare)

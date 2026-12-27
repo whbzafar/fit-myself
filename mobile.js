@@ -78,7 +78,7 @@ function parseBackup(text){
     check(object(j)&&date(j.start)&&id(j.goal)&&j.goal<3&&dated(j.done,v=>v===true)&&dated(j.journal,v=>object(v)&&string(v.text)&&list(v.ids,3)&&v.ids.every(has)))
     check([...Object.keys(j.done),...Object.keys(j.journal)].every(k=>k>=j.start&&k<=dateShift(j.start,29)))
   }
-  if(d.studioPins!==undefined)check(list(d.studioPins,12)&&d.studioPins.every(p=>object(p)&&id(p.paper)&&p.paper<3&&list(p.layers,3)&&p.layers.every(t=>
+  if(d.studioPins!==undefined)check(list(d.studioPins,12)&&d.studioPins.every(p=>object(p)&&(p.model===undefined||validModel(p.model))&&id(p.paper)&&p.paper<3&&list(p.layers,3)&&p.layers.every(t=>
     object(t)&&has(t.id)&&t.kind===closet.get(t.id).kind&&list(t.box,4)&&t.box.length===4&&t.box.every(Number.isFinite))))
   if(d.shopping!==undefined){
     const s=d.shopping

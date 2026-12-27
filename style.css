@@ -707,3 +707,26 @@ html{scroll-padding-bottom:calc(82px + env(safe-area-inset-bottom))}
 @media(max-width:390px){.scanStage{padding:10px;gap:8px}#scanTag{font-size:18px}}
 
 .scanExtras summary{cursor:pointer;color:var(--wine);padding:12px 0;font-size:14px}
+
+/* Virtual fitting room */
+#fitting{grid-column:1/-1;background:linear-gradient(110deg,#482335,#87364e);color:#fff9ef;min-height:54px;font:22px Georgia,serif;border-radius:16px}
+#fitting:hover{background:#67213a}
+#studioModes{max-width:510px}
+.fitOptions,.fitOptions label,#fitTones{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fitOptions{justify-content:space-between;padding:12px 16px;background:var(--rose);border-radius:16px;margin-bottom:10px;font-size:14px}
+.fitOptions label{margin:0;font-size:14px}
+.fitOptions select{width:auto;margin:0;padding:8px}
+#fitTones{gap:5px;margin-top:4px}
+#fitTones button{background:var(--tone);width:32px;height:32px;border-radius:50%;border:3px solid var(--paper)}
+#fitTones [aria-pressed=true]{box-shadow:0 0 0 2px var(--wine)}
+.fitting .studioPanel canvas{touch-action:pan-y;cursor:pointer}
+@media(max-width:600px){
+ .fitOptions{padding:10px}
+ .fitOptions label:first-child{display:grid;gap:3px}
+ .fitting .studioGrid>div{display:flex;flex-direction:column}
+ .fitting #studioPalette{order:1}
+ .fitting .studioPair{gap:8px}
+}
+
+#fitQuick{display:block;margin:10px 0 2px;font-size:14px}
+#fitSwap{width:100%;max-width:100%;font-size:16px;padding:10px}

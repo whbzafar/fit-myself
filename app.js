@@ -67,7 +67,7 @@ function render(){
   $('closet').innerHTML=icon('closet')+'Wardrobe'
   $('saved').innerHTML=icon('saved')+'Saved'+(saved.length?' ('+saved.length+')':'')
   drawIntro(d)
-  $('tools').innerHTML=`<div class="line toolTitle"><h2>Style tools</h2>${colourButton()}</div><div class="toolGrid"><div class="personalTools">${profileBar(data.profile)}${groomingButton(d)}</div>${careButton()}<button id="shopping"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16l1 14H3L4 7ZM8 10V6a4 4 0 0 1 8 0v4"/></svg>Smart shopping<span class="sub">Should I buy this?</span><span aria-hidden="true">&rarr;</span></button></div>`
+  $('tools').innerHTML=`<div class="line toolTitle"><h2>Style tools</h2>${colourButton()}</div><div class="toolGrid"><div class="personalTools">${profileBar(data.profile)}${groomingButton(d)}</div>${careButton()}<button id="shopping"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16l1 14H3L4 7ZM8 10V6a4 4 0 0 1 8 0v4"/></svg>Smart shopping<span class="sub">Should I buy this?</span><span aria-hidden="true">&rarr;</span></button><button id="fitting"><span aria-hidden="true">&#10023;</span>Virtual fitting room<span aria-hidden="true">&rarr;</span></button></div>`
   $('editor').innerHTML=`
     <div class="plannerCard"><div class="line"><span class="label">Outfit planner</span><button id="trip">My plan →</button></div>
     <div id="days">${days.map((day,i)=>`<button data-day="${i}" aria-pressed="${data.index===i}">Day ${i+1}${day.lock?icon('lock'):''}</button>`).join('')}
@@ -238,6 +238,7 @@ document.addEventListener('click',e=>{
     case 'scanCloset':return scanCloset()
     case 'dockCloset':return wardrobe()
     case 'journey':return openJourney()
+    case 'fitting':return openStudio(true)
     case 'studio':return openStudio()
     case 'colourLab':return openColours()
     case 'shopping':return openShopping()
