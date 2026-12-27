@@ -227,7 +227,7 @@ function coordination(look){
   const shape=bottom.kind==='Bottom'&&[top.fit,bottom.fit].includes('Relaxed')&&[top.fit,bottom.fit].includes('Tailored')
   return {bonus:(style ? 0.18:0)+(shape ? 0.15:0)-(spread>1 ? 0.32:0),style,shape}
 }
-function planLooks(items,days,offset=0,focus=0,previous='',profile={},ratings=[],dna=[]){
+function planLooks(items,days,offset=0,focus=0,previous='',profile={},ratings=[],dna=[],accept=null){
   const usable=items.filter(x=>x.available&&!profile.avoid?.includes(x.color)).map(garment)
   const cache=new Map()
   const compare=(a,b)=>a.miss-b.miss||a.samples-b.samples||a.score-b.score
@@ -244,6 +244,7 @@ function planLooks(items,days,offset=0,focus=0,previous='',profile={},ratings=[]
     for(const top of eligible.filter(x=>['Top','One-piece'].includes(x.kind))){
       for(const bottom of top.kind==='Top'?bottoms:[null])for(const shoe of shoes){
         const look=bottom?[top,bottom,shoe]:[top,shoe]
+        if(accept&&!accept(look))continue
         const key=look.map(x=>x.id).join('/')
         if(day.lock&&day.lock!==key)continue
         const excess=look.reduce((s,x)=>s+x.level-day.level,0)/look.length

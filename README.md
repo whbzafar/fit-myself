@@ -144,3 +144,11 @@ Open Style tools > Virtual fitting room or switch views inside Visual Style Stud
 This is a 2D illustration based on garment category, colour, sleeve and length tags. It uses generic shapes, with grey placeholders for missing garments. It does not reproduce fabric prints or estimate size, fit or drape. Use Flat lay to see available photos. Changing views and editing outfits leave the daily plan untouched.
 
 Run node build.cjs and node fitting.test.cjs with playwright-core and Edge installed. Add --preview to the test for a phone screenshot and example export.
+
+## Milestone 23
+
+Open Ask your style coach. Try "Tomorrow for dinner", "Keep the top", "Swap shoes", "Avoid black", "My clothes only" or a unique piece name. Ask why, undo a change or type "start over". The stylist uses local language rules and the existing recommendation engine, ratings and Style DNA. It cannot answer arbitrary questions or fetch a weather forecast. Enter weather when relevant.
+
+Today and tomorrow use your local calendar and the My plan start date. Without a date, Day 1 means today. A preview can add the next consecutive day up to three days. Only Use this suggestion updates the outfit plan. Keep and avoid requests are temporary. The preview respects locks and reserves other days' tops. Chat text is not included in backups.
+
+Run node build.cjs then node stylist.test.cjs with Edge and playwright-core. FIT_TEST_URL optionally selects the hosted build in an isolated browser context.

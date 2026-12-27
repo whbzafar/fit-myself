@@ -730,3 +730,27 @@ html{scroll-padding-bottom:calc(82px + env(safe-area-inset-bottom))}
 
 #fitQuick{display:block;margin:10px 0 2px;font-size:14px}
 #fitSwap{width:100%;max-width:100%;font-size:16px;padding:10px}
+
+/* Personal stylist */
+#modal:has(#stylist){width:min(570px,96vw);max-height:95dvh}
+#stylist #thread{position:relative;max-height:44dvh;min-height:190px;scrollbar-width:thin}
+.stylistLine,.stylistLook{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.stylistLine{font-size:13px;flex-wrap:wrap}
+.stylistLine small{letter-spacing:.07em}
+.stylistLook{margin:12px 0;align-items:stretch}
+.stylistLook>div{flex:1;min-width:0;text-align:center;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:6px}
+#stylist .stylistLook .pic{width:min(100%,96px);height:auto;aspect-ratio:1;object-fit:contain;border-radius:12px}
+#stylist .reply{background:var(--rose);max-width:100%;line-height:1.45}
+#stylist .reply strong{font:22px Georgia,serif;color:var(--wine)}
+#stylist details{margin:10px 0 0;border-top:1px solid var(--edge);padding-top:8px}
+#stylist summary{cursor:pointer;font-weight:600;color:var(--wine)}
+#stylist .prompts{flex-wrap:nowrap;overflow:auto;scrollbar-width:thin;padding:4px 2px 8px}
+#stylist .prompts button{white-space:nowrap;min-height:38px}
+#stylist #ask input{min-width:0;font-size:16px}
+#stylist button:disabled{opacity:.45;cursor:default}
+#stylist .sub{text-align:center}
+#stylist #applyLook{margin:10px 0}
+@media(max-width:380px){#modal:has(#stylist){padding:14px}#stylist .stylistLook{gap:5px}#stylist .reply strong{font-size:18px}}
+
+#stylist .stylistLook .pic.Bottom:not(.custom):not(.shot){background-size:300% 237%;background-position-y:57.7%!important}
+#stylist .stylistLook .pic.Shoes:not(.custom):not(.shot){clip-path:inset(25% 0 0);transform:translateY(-10%)}
